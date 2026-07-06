@@ -147,3 +147,9 @@ allowed_personas:
   - educator
   - expert_practitioner
   - journalist
+
+# Writer backend for this site. DeepSeek v4 Pro (BytePlus) matched the claude
+# CLI on SEO (100/100 on the #277 head-to-head) with stronger voice, at lower
+# cost/latency. Set to "claude" to revert. Requires BYTEPLUS_* creds in ~/.zshrc.
+content_backend: byteplus
+content_model: deepseek-v4-pro-260425

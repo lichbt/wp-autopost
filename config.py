@@ -22,6 +22,13 @@ CLAUDE_ANALYSIS_MODEL = os.getenv("CLAUDE_ANALYSIS_MODEL", "sonnet")
 import shutil as _shutil
 CLAUDE_CLI_AVAILABLE = _shutil.which("claude") is not None
 
+# ── Content writer backend ────────────────────────────────────────────────────
+# Which model actually writes the articles. Default is the claude CLI; a site
+# YAML may override per-site with `content_backend: byteplus` / `content_model:`.
+# "byteplus" routes writing to DeepSeek v4 Pro on BytePlus Ark (OpenAI-compatible).
+CONTENT_BACKEND = os.getenv("CONTENT_BACKEND", "claude").lower()
+BYTEPLUS_TEXT_MODEL = os.getenv("BYTEPLUS_TEXT_MODEL", "deepseek-v4-pro-260425")
+
 # Dry-run: explicit env var wins; otherwise auto-enable only when we have no way
 # to generate (no claude CLI and no Anthropic key).
 _dry_run_env = os.getenv("DRY_RUN", "").lower()
