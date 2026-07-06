@@ -4,8 +4,9 @@ import time
 import requests
 from pathlib import Path
 from typing import Dict, List, Optional
-from config import CLAUDE_CONTENT_MODEL, DRY_RUN, MAX_RETRIES, RETRY_DELAYS, PROJECT_ROOT
+from config import CLAUDE_CONTENT_MODEL, DRY_RUN, MAX_RETRIES, RETRY_DELAYS, PROJECT_ROOT, CONTENT_BACKEND
 from claude_cli import claude_complete
+from llm_backend import writer_complete, resolve_model
 from logger import logger
 
 # Templates directory
@@ -407,6 +408,28 @@ def _load_site_context(site: Optional[Dict]) -> str:
     return "\n".join(lines)
 
 
+def _load_site_llm(site: Optional[Dict]) -> tuple:
+    """Resolve (backend, model) for a site: YAML `content_backend`/`content_model`
+    override the global CONTENT_BACKEND default. Returns (backend, model|None)."""
+    backend = CONTENT_BACKEND
+    model = None
+    site_name = (site or {}).get("name", "")
+    if site_name:
+        yaml_path = PROJECT_ROOT / "sites" / f"{site_name}.yaml"
+        if yaml_path.exists():
+            try:
+                import yaml
+                with open(yaml_path, encoding="utf-8") as f:
+                    cfg = yaml.safe_load(f) or {}
+                if cfg.get("content_backend"):
+                    backend = str(cfg["content_backend"]).lower()
+                if cfg.get("content_model"):
+                    model = str(cfg["content_model"])
+            except Exception as exc:
+                logger.warning(f"[site_llm] could not read YAML: {exc}")
+    return backend, model
+
+
 # Closing tags that signal a properly-ended HTML article body.
 _CLOSING_TAGS = re.compile(r'</(p|ul|ol|li|h2|h3|h4|table|tbody|tr|blockquote|div|section)>\s*$', re.IGNORECASE)
 
@@ -418,11 +441,25 @@ def _is_content_truncated(content: str) -> bool:
     return not _CLOSING_TAGS.search(content.rstrip())
 
 
-def _complete_content(truncated: str, title: str, system: str, model: str) -> str:
+_H1_TAG = re.compile(r'<h1\b[^>]*>.*?</h1>', re.IGNORECASE | re.DOTALL)
+
+
+def _strip_body_h1(content: str) -> str:
+    """Remove any <h1> from the body — the page renders the title as the sole H1.
+    A stray in-body H1 (some models emit one) creates a duplicate-H1 SEO fault."""
+    if not content or "<h1" not in content.lower():
+        return content
+    cleaned = _H1_TAG.sub("", content).strip()
+    logger.info("[html] stripped stray <h1> from content body")
+    return cleaned
+
+
+def _complete_content(truncated: str, title: str, system: str, model: str,
+                      backend: Optional[str] = None) -> str:
     """
-    Make a second Claude call to continue a truncated HTML article body.
+    Make a second writer call to continue a truncated HTML article body.
     Returns the combined (truncated + continuation) string, or the original if
-    the completion call fails.
+    the completion call fails. Uses the same backend that wrote the article.
     """
     # Feed the last ~800 chars as context so the model knows where it left off.
     tail = truncated[-800:] if len(truncated) > 800 else truncated
@@ -438,7 +475,8 @@ def _complete_content(truncated: str, title: str, system: str, model: str) -> st
         "Return only the continuation HTML, no JSON wrapper."
     )
     try:
-        continuation = claude_complete(continuation_prompt, system=system, model=model).strip()
+        continuation = writer_complete(continuation_prompt, system=system,
+                                       model=model, backend=backend).strip()
         if continuation:
             logger.info(f"[truncation] Appended {len(continuation.split())} continuation words")
             return truncated.rstrip() + "\n" + continuation
@@ -492,18 +530,20 @@ Special Instructions: {special_instructions}
 === OUTPUT FORMAT ===
 Return a JSON object with these keys IN THIS ORDER:
 - "tldr": 2-3 direct, confident sentences that answer the main question. This will be the snippet AI lifts.
-- "meta_title": SEO-optimized page title under 60 characters. Include target keyword and year.
+- "meta_title": SEO-optimized page title under 60 characters. It MUST contain the focus_keyword (the primary target keyword) verbatim — if the keyword is long, include its head phrase. Include the year.
 - "meta_description": compelling meta description under 160 characters. Include primary keyword and call to action.
 - "focus_keyword": the single most important target keyword for this post (2-4 words).
 - "slug": URL-friendly slug for the post (lowercase, hyphens, max 60 chars).
 - "faq": HTML for an FAQ section with 5-8 questions. Each question uses <h3> tag, answer in <p> tag, wrapped in <div class="faq-item">. Use natural language questions.
-- "content": full HTML body following the template structure above. Use proper H2/H3 headings as defined in the template. Use <table> where the template calls for tables, numbered H2 steps for how-to guides. Insert 3–5 internal links from the list above using <a href="URL">anchor text</a> tags placed naturally within sentences.
+- "content": full HTML body following the template structure above. Use proper H2/H3 headings as defined in the template. Use <table> where the template calls for tables, numbered H2 steps for how-to guides. Insert 3–5 internal links from the list above using <a href="URL">anchor text</a> tags placed naturally within sentences. Do NOT include any <h1> tag in the content — the page renders the title as the single H1 separately; the body must start at <h2>. Work the focus_keyword into the first ~100 words of the body verbatim.
 
 Important:
 - Use the BLOG TEMPLATE as the recommended structure; adapt sections to the topic where it improves relevance, but always keep the mandatory TL;DR and FAQ blocks
 - Do not invent product features. Only mention product names when appropriate
 - Use HTML tags for formatting (<h2>, <h3>, <p>, <ul>, <li>, <table>, <strong>, <em>)
 - Include the target keywords naturally throughout the content
+- Exactly ONE H1 exists on the page and it is the title — never emit an <h1> in the content; the body's top-level headings are all <h2>
+- The focus_keyword must appear verbatim in BOTH the meta_title and the first ~100 words of the content
 - Internal links MUST use real URLs from the INTERNAL LINK OPPORTUNITIES list above
 
 OUTPUT DISCIPLINE (critical — your output is parsed by a machine):
@@ -781,8 +821,10 @@ def generate_post_content(topic: Dict, site: Dict, plan_context: Dict) -> Dict:
         link_context=link_context or "No existing posts yet — skip internal links for now.",
     )
     
-    # Generate via the Claude CLI (logged-in session — no API key, no OpenRouter).
-    logger.info(f"Generating via claude CLI (model: {CLAUDE_CONTENT_MODEL})")
+    # Resolve the writer backend/model (site YAML may override the global default).
+    backend, model = _load_site_llm(site)
+    gen_model = resolve_model(backend, model)
+    logger.info(f"Generating via {backend} backend (model: {gen_model})")
 
     # Retry logic
     last_error = None
@@ -790,11 +832,12 @@ def generate_post_content(topic: Dict, site: Dict, plan_context: Dict) -> Dict:
         try:
             logger.info(f"Generating content for: {title} (attempt {attempt + 1}/{MAX_RETRIES})")
 
-            raw_content = claude_complete(
+            raw_content = writer_complete(
                 user_prompt,
                 system=system_prompt,
-                model=CLAUDE_CONTENT_MODEL,
+                model=gen_model,
                 timeout=900,
+                backend=backend,
             ).strip()
 
             # Try to parse JSON from response
@@ -838,8 +881,12 @@ def generate_post_content(topic: Dict, site: Dict, plan_context: Dict) -> Dict:
                     f"— attempting completion call"
                 )
                 result["content"] = _complete_content(
-                    content_body, title, system_prompt, CLAUDE_CONTENT_MODEL
+                    content_body, title, system_prompt, gen_model, backend=backend
                 )
+
+            # Defensive: the page renders the title as the only H1. Strip any
+            # <h1> the model slipped into the body so we never ship a second H1.
+            result["content"] = _strip_body_h1(result.get("content", ""))
 
             logger.info(f"Successfully generated content for: {title}")
             return result
