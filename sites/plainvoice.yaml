@@ -138,3 +138,12 @@ clusters:
 
 posts_per_day: 1
 geo_focus: global (English-speaking markets)
+
+# Personas suited to PlainVoices' tone: friendly, plain-spoken, reassuring for first-timers.
+# Excludes: business_strategist (ROI framing alienates beginners),
+#            data_analyst (numbers-first feels cold for first-invoice readers),
+#            critical_reviewer (opening with negatives is confusing for new freelancers).
+allowed_personas:
+  - educator
+  - expert_practitioner
+  - journalist

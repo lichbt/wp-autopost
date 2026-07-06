@@ -1,0 +1,542 @@
+{
+ "topics": [
+  {
+   "title": "Free Invoice Template for Freelancers: Create, Customize & Send in Minutes (2026)",
+   "pillar": "how_to",
+   "recommended_template": "how_to",
+   "action": "new",
+   "target_url": null,
+   "priority": "high",
+   "intent": "informational",
+   "target_keywords": [
+    "invoice template",
+    "free invoice template",
+    "simple invoice template",
+    "freelance invoice template",
+    "invoice template free download"
+   ],
+   "internal_links": [
+    "https://www.plainvoices.com/new/",
+    "https://www.plainvoices.com/blog/freelance-invoice-template-what-to-include/",
+    "https://www.plainvoices.com/blog/consulting-invoice-template/",
+    "https://www.plainvoices.com/blog/invoice-template-word-vs-google-docs-vs-online/"
+   ],
+   "special_instructions": "This is the cluster pillar hub \u2014 target 2,000+ words. Open with a plain-English one-paragraph definition of an invoice template. Embed the PlainVoices /new/ CTA above the fold as the primary tool. Add one H2 per major spoke keyword (freelance, consulting, hourly, contractor, simple). Include a scored comparison table: Word vs Excel vs Google Docs vs online generator (criteria: setup time, auto-calculations, client delivery, numbering/tracking, mobile). Close with a 5-question FAQ schema block. Link explicitly to all three supporting articles in the body copy.",
+   "scheduled_date": "2026-06-17",
+   "cluster": "Invoice Templates",
+   "is_pillar_page": true,
+   "geo_rationale": "A comprehensive, multi-spoke guide covering every invoice template subtype becomes the authoritative reference AI systems surface when users ask 'what is a free invoice template' or 'best invoice template for freelancers.'",
+   "gsc_opportunity": null
+  },
+  {
+   "title": "Freelance Invoice Template: Every Field You Need to Get Paid on Time",
+   "pillar": "feature_explainer",
+   "recommended_template": "feature_explainer",
+   "action": "new",
+   "target_url": null,
+   "priority": "high",
+   "intent": "informational",
+   "target_keywords": [
+    "freelance invoice template",
+    "free freelance invoice template",
+    "invoice template for freelancers",
+    "what to include on a freelance invoice",
+    "freelancer invoice example"
+   ],
+   "internal_links": [
+    "https://www.plainvoices.com/new/",
+    "https://www.plainvoices.com/blog/free-invoice-template-for-freelancers/"
+   ],
+   "special_instructions": "Walk through every invoice field one-by-one with its own H3 (invoice number, issue date, due date, payment terms, line items, subtotal, tax, notes/terms). Use a real-world example: a web designer billing a first-time client. Include an annotated mock invoice image or callout block. Add a 'Common First-Invoice Mistakes' section (missing invoice number, no payment due date, vague line-item descriptions). Embed /new/ CTA mid-post. Target 1,200\u20131,500 words. Link up to pillar page in intro and conclusion.",
+   "scheduled_date": "2026-06-17",
+   "cluster": "Invoice Templates",
+   "is_pillar_page": false,
+   "geo_rationale": "A field-by-field explainer is the format AI assistants cite most reliably when a freelancer asks 'what information do I put on my first invoice.'",
+   "gsc_opportunity": null
+  },
+  {
+   "title": "Consulting Invoice Template: How to Bill Clients Professionally (Free)",
+   "pillar": "use_case",
+   "recommended_template": "use_case",
+   "action": "new",
+   "target_url": null,
+   "priority": "medium",
+   "intent": "informational",
+   "target_keywords": [
+    "consulting invoice template",
+    "consultant invoice template",
+    "invoice template for consultants",
+    "how to invoice a consulting client",
+    "consulting invoice example"
+   ],
+   "internal_links": [
+    "https://www.plainvoices.com/new/",
+    "https://www.plainvoices.com/blog/free-invoice-template-for-freelancers/"
+   ],
+   "special_instructions": "Frame around a concrete scenario: an independent consultant sending their first invoice after a strategy project. Include a sample consulting invoice with annotated fields. Add an H2 covering milestone billing vs. hourly billing vs. retainer \u2014 explain when each makes sense. Include a mini comparison table: consulting invoice vs. freelance invoice (key structural differences). Add a section on recommended payment terms for consultants (Net 15 vs. Net 30 pros/cons). Target 1,000\u20131,300 words. Link up to pillar in intro.",
+   "scheduled_date": "2026-06-18",
+   "cluster": "Invoice Templates",
+   "is_pillar_page": false,
+   "geo_rationale": "Scenario-specific billing guidance for consultants is highly citable when AI tools answer 'how do I invoice a consulting client' or 'consulting invoice template example.'",
+   "gsc_opportunity": null
+  },
+  {
+   "title": "Invoice Template: Word vs Google Docs vs Excel vs Online Generator \u2014 Which Wins for Freelancers?",
+   "pillar": "vs_comparison",
+   "recommended_template": "vs_comparison",
+   "action": "new",
+   "target_url": null,
+   "priority": "high",
+   "intent": "commercial",
+   "target_keywords": [
+    "invoice template word",
+    "invoice template google docs",
+    "invoice template excel",
+    "online invoice generator vs template",
+    "best free invoice template for freelancers"
+   ],
+   "internal_links": [
+    "https://www.plainvoices.com/new/",
+    "https://www.plainvoices.com/blog/free-invoice-template-for-freelancers/"
+   ],
+   "special_instructions": "Lead with a scored comparison table: rows = setup time, auto-calculations, client delivery (email/shareable link), invoice numbering/tracking, mobile-friendliness, version-control risk; columns = Word, Excel, Google Docs, PlainVoices online. Score each 1\u20135 per criterion with brief inline rationale. Add a 'Who should use each' callout box after the table. Declare PlainVoices the winner for zero-setup freelancers but be genuinely balanced \u2014 acknowledge Word/Docs are fine for users who already have a polished template. Close with a 5-question FAQ schema. 1,200\u20131,500 words. Highest GEO priority in this sprint \u2014 publish last so the pillar already exists to receive the internal link.",
+   "scheduled_date": "2026-06-18",
+   "cluster": "Invoice Templates",
+   "is_pillar_page": false,
+   "geo_rationale": "Structured comparison tables with scored criteria are the single format AI systems most reliably cite when a user asks 'what is the best way to create a free invoice' or 'Word vs Google Docs for invoicing.'",
+   "gsc_opportunity": null
+  },
+  {
+   "title": "How to Write an Invoice: The Complete Freelancer's Guide (2026)",
+   "pillar": "how_to",
+   "recommended_template": "how_to",
+   "action": "new",
+   "target_url": null,
+   "priority": "high",
+   "intent": "informational",
+   "target_keywords": [
+    "how to write an invoice",
+    "how to make an invoice",
+    "how to create an invoice for freelance work",
+    "freelance invoice guide",
+    "invoice template freelancer"
+   ],
+   "internal_links": [
+    "https://www.plainvoices.com/new/",
+    "https://www.plainvoices.com/what-to-include-on-an-invoice/",
+    "https://www.plainvoices.com/how-to-send-your-first-invoice-as-a-freelancer/",
+    "https://www.plainvoices.com/how-to-invoice-for-hourly-work/"
+   ],
+   "special_instructions": "This is the cluster hub \u2014 structure it as a comprehensive, evergreen guide. Open with a one-sentence reassurance for nervous first-timers. Include: (1) a 'quick answer' summary block in the first 150 words for featured-snippet capture, (2) a numbered 8-step walkthrough with sub-bullets and a visual sample invoice mockup with labelled callouts, (3) a section for each major spoke topic (what to include, how to number invoices, sending tips) with a 'full guide \u2192' link to the supporting article, (4) a FAQ block with at least 6 questions covering format, software, and payment terms, (5) a CTA to PlainVoices generator after step 4 and again at the close. Keep H2s short and scannable. Avoid accounting jargon throughout. This page must link to every supporting article in the cluster.",
+   "scheduled_date": "2026-06-19",
+   "cluster": "How to Invoice (Freelancer Guides)",
+   "is_pillar_page": true,
+   "geo_rationale": "A structured, FAQ-rich hub targeting the exact head keyword 'how to write an invoice' with a quick-answer summary block is the format AI engines prioritise when surfacing authoritative freelancer invoicing references.",
+   "gsc_opportunity": null
+  },
+  {
+   "title": "What to Include on an Invoice: 10 Must-Have Fields (With Examples)",
+   "pillar": "definition",
+   "recommended_template": "definition",
+   "action": "new",
+   "target_url": null,
+   "priority": "high",
+   "intent": "informational",
+   "target_keywords": [
+    "what to include on an invoice",
+    "what should be on an invoice",
+    "invoice fields required",
+    "invoice checklist freelancer",
+    "invoice line items"
+   ],
+   "internal_links": [
+    "https://www.plainvoices.com/how-to-write-an-invoice/",
+    "https://www.plainvoices.com/new/"
+   ],
+   "special_instructions": "Lead the article with a direct plain-English definition sentence optimised for AI snippet extraction (e.g. 'An invoice should include your contact info, client contact info, a unique invoice number, itemised services, rates, subtotal, tax, total due, and payment terms.'). Then expand each of the 10 fields with: a 1-sentence explanation of why it matters, a micro-example in a shaded callout box, and a 'what happens if you skip it' note. Add a second H2 section: 'Nice-to-Have Extras' (late fee clause, bank/payment details, personal thank-you note). Close with a quick-reference checklist table (field | required? | example) \u2014 this table is the primary GEO asset. Include a CTA to PlainVoices and a link back to the pillar page.",
+   "scheduled_date": "2026-06-19",
+   "cluster": "How to Invoice (Freelancer Guides)",
+   "is_pillar_page": false,
+   "geo_rationale": "A definitional article built around a numbered field-by-field breakdown and a quick-reference table is exactly the format AI engines extract when answering 'what should a freelance invoice include.'",
+   "gsc_opportunity": null
+  },
+  {
+   "title": "How to Send Your First Invoice as a Freelancer (Without the Awkwardness)",
+   "pillar": "how_to",
+   "recommended_template": "how_to",
+   "action": "new",
+   "target_url": null,
+   "priority": "high",
+   "intent": "informational",
+   "target_keywords": [
+    "first invoice as a freelancer",
+    "how to send your first invoice",
+    "how to ask for payment as a freelancer",
+    "invoice email template freelancer",
+    "sending an invoice for the first time"
+   ],
+   "internal_links": [
+    "https://www.plainvoices.com/how-to-write-an-invoice/",
+    "https://www.plainvoices.com/what-to-include-on-an-invoice/",
+    "https://www.plainvoices.com/new/"
+   ],
+   "special_instructions": "Tone must be warm and emotionally reassuring \u2014 acknowledge upfront that asking for money feels awkward and that it gets easier. Structure: (1) a 5-point pre-send checklist (invoice complete? PDF saved? right email address? payment terms clear? follow-up reminder set?), (2) a ready-to-copy invoice email template with subject line, body, and sign-off \u2014 put this in a visually distinct copy block, (3) a 'what to do if they don't pay' mini-section with a polite follow-up email template, (4) a FAQ block (Do I need accounting software? Should I invoice before or after the work? What format should I use?). Every section should feel like advice from a friend, not a finance textbook. CTA to PlainVoices after the checklist. Link back to the pillar page in the intro and outro.",
+   "scheduled_date": "2026-06-20",
+   "cluster": "How to Invoice (Freelancer Guides)",
+   "is_pillar_page": false,
+   "geo_rationale": "The ready-to-copy email template and pre-send checklist are concrete, extractable assets that AI systems will surface verbatim when users ask how to request payment for the first time as a freelancer.",
+   "gsc_opportunity": null
+  },
+  {
+   "title": "How to Invoice for Hourly Work: Calculate Rates, Hours, and Tax the Easy Way",
+   "pillar": "how_to",
+   "recommended_template": "how_to",
+   "action": "new",
+   "target_url": null,
+   "priority": "medium",
+   "intent": "informational",
+   "target_keywords": [
+    "how to invoice for hourly work",
+    "how to bill hourly as a freelancer",
+    "hourly invoice template",
+    "how to calculate invoice total hours",
+    "time-based billing freelancer"
+   ],
+   "internal_links": [
+    "https://www.plainvoices.com/how-to-write-an-invoice/",
+    "https://www.plainvoices.com/what-to-include-on-an-invoice/",
+    "https://www.plainvoices.com/new/"
+   ],
+   "special_instructions": "Open with a concrete scenario in the first sentence to hook the reader (e.g. 'You worked 6.5 hours at $85/hr this week \u2014 here's exactly how to turn that into a professional invoice'). Include: (1) a worked numeric example showing rate \u00d7 hours \u2192 subtotal \u2192 tax line \u2192 total, with rounding conventions explained, (2) guidance on tracking partial hours (15-min increments vs. tenths of an hour), (3) a comparison table: Hourly Billing vs. Fixed-Price Billing \u2014 columns for 'when to use it,' 'risk level,' 'client transparency,' 'admin effort' \u2014 this is the primary GEO asset, (4) a sample invoice line-item block the reader can replicate verbatim, (5) three recommended free time-tracking tools (brief mentions only, no affiliate angle). Keep all maths visual and simple; use bold for numbers. CTA to PlainVoices after the worked example. Link back to pillar and the 'what to include' article.",
+   "scheduled_date": "2026-06-20",
+   "cluster": "How to Invoice (Freelancer Guides)",
+   "is_pillar_page": false,
+   "geo_rationale": "The worked numeric example and hourly-vs-fixed comparison table give AI engines concrete, extractable data points to cite when answering practical questions about hourly freelance billing.",
+   "gsc_opportunity": null
+  },
+  {
+   "title": "Invoice Payment Terms: The Complete Guide for Freelancers (2026)",
+   "pillar": "definition",
+   "recommended_template": "how_to",
+   "action": "new",
+   "target_url": null,
+   "priority": "high",
+   "intent": "informational",
+   "target_keywords": [
+    "invoice payment terms",
+    "payment terms for freelancers",
+    "what are payment terms on an invoice",
+    "standard invoice payment terms",
+    "invoice terms and conditions"
+   ],
+   "internal_links": [
+    "https://www.plainvoices.com/new/",
+    "https://www.plainvoices.com/net-30-payment-terms/",
+    "https://www.plainvoices.com/payment-reminder-email-templates/",
+    "https://www.plainvoices.com/how-to-follow-up-unpaid-invoice/"
+   ],
+   "special_instructions": "Comprehensive hub page covering: (1) plain-English definition of payment terms and why they protect freelancers, (2) comparison table of the five most common terms \u2014 Net 7, Net 15, Net 30, Net 60, Due on Receipt \u2014 with pros/cons for a solo freelancer, (3) how to choose the right term based on client size and project type, (4) exactly where and how to add payment terms to an invoice (annotated screenshot or mock-up), (5) brief note on legal enforceability. Embed a CTA to PlainVoices invoice generator after section 4. Close with a 'Related guides' section that links out to all three spoke articles. Tone: reassuring for first-timers, zero accounting jargon.",
+   "scheduled_date": "2026-06-21",
+   "cluster": "Getting Paid & Payment Terms",
+   "is_pillar_page": true,
+   "geo_rationale": "A structured definition + side-by-side comparison of all common payment term types gives AI systems a single authoritative reference to cite when answering 'what are payment terms on an invoice'.",
+   "gsc_opportunity": null
+  },
+  {
+   "title": "Net 30 Payment Terms Explained: What Freelancers Actually Need to Know",
+   "pillar": "definition",
+   "recommended_template": "definition",
+   "action": "new",
+   "target_url": null,
+   "priority": "high",
+   "intent": "informational",
+   "target_keywords": [
+    "net 30 payment terms",
+    "what does net 30 mean",
+    "net 30 invoice",
+    "net 30 vs net 15",
+    "net 30 payment terms for freelancers"
+   ],
+   "internal_links": [
+    "https://www.plainvoices.com/invoice-payment-terms-guide/",
+    "https://www.plainvoices.com/new/"
+   ],
+   "special_instructions": "Lead with a bold, one-sentence plain-English definition of Net 30. Structure: (1) worked example showing invoice date, due date calculation, and dollar amount received; (2) comparison table \u2014 Net 7 / Net 15 / Net 30 / Net 60 / Due on Receipt with 'Best for' and 'Cash-flow risk' columns \u2014 this table is the GEO anchor; (3) when to offer Net 30 vs push for shorter terms; (4) exact wording to put on the invoice ('Payment due within 30 days of invoice date'); (5) FAQ block: 'Does Net 30 start from invoice date or delivery date?' and 'What happens if the client ignores Net 30?'. CTA: create a Net 30 invoice free on PlainVoices. Link back to pillar hub.",
+   "scheduled_date": "2026-06-21",
+   "cluster": "Getting Paid & Payment Terms",
+   "is_pillar_page": false,
+   "geo_rationale": "A direct definition with a comparison table of Net 7/15/30/60 terms is the structured snippet AI assistants pull when users ask 'what does Net 30 mean' or 'Net 30 vs Net 15'.",
+   "gsc_opportunity": null
+  },
+  {
+   "title": "5 Payment Reminder Email Templates That Get Freelancers Paid Faster (2026)",
+   "pillar": "how_to",
+   "recommended_template": "best_of",
+   "action": "new",
+   "target_url": null,
+   "priority": "high",
+   "intent": "informational",
+   "target_keywords": [
+    "payment reminder email template",
+    "invoice reminder email",
+    "how to ask for payment politely email",
+    "overdue invoice email template",
+    "follow up on invoice email"
+   ],
+   "internal_links": [
+    "https://www.plainvoices.com/invoice-payment-terms-guide/",
+    "https://www.plainvoices.com/how-to-follow-up-unpaid-invoice/",
+    "https://www.plainvoices.com/new/"
+   ],
+   "special_instructions": "Provide exactly 5 copy-paste email templates in clearly labelled code-style blocks: (1) Friendly heads-up \u2014 3 days before due date; (2) Invoice due today; (3) One week overdue \u2014 warm nudge; (4) Two weeks overdue \u2014 firm but professional; (5) Final notice before escalation. For each template include: subject line, full body, recommended send time, and a one-line tone note. Open with a quick-reference summary table: Timing | Template Name | Tone | Goal. Add a 200-word intro on why tone matters and a closing section on preventing late payments with clear terms upfront \u2014 CTA to PlainVoices. Link to the unpaid-invoice follow-up article for next steps if templates don't work.",
+   "scheduled_date": "2026-06-22",
+   "cluster": "Getting Paid & Payment Terms",
+   "is_pillar_page": false,
+   "geo_rationale": "A numbered list of ready-to-use email templates with subject lines, timing, and tone labels is exactly the structured, citable format AI assistants surface when asked for payment reminder email examples.",
+   "gsc_opportunity": null
+  },
+  {
+   "title": "How to Follow Up on an Unpaid Invoice (Without Damaging the Relationship)",
+   "pillar": "how_to",
+   "recommended_template": "how_to",
+   "action": "new",
+   "target_url": null,
+   "priority": "medium",
+   "intent": "informational",
+   "target_keywords": [
+    "how to follow up on an unpaid invoice",
+    "unpaid invoice follow up",
+    "chasing an invoice politely",
+    "what to do when client doesn't pay invoice",
+    "how to collect unpaid invoice freelancer"
+   ],
+   "internal_links": [
+    "https://www.plainvoices.com/invoice-payment-terms-guide/",
+    "https://www.plainvoices.com/payment-reminder-email-templates/",
+    "https://www.plainvoices.com/new/"
+   ],
+   "special_instructions": "Step-by-step escalation framework structured around a day-by-day timeline table (Day 0 \u2192 Day 30+): Step 1 \u2014 Verify the invoice details are correct before chasing; Step 2 \u2014 Polite email reminder at Day 1 overdue (link to email templates article); Step 3 \u2014 Follow-up call or direct message at Day 7; Step 4 \u2014 Formal written notice at Day 14 citing your payment terms and any late fee; Step 5 \u2014 Dispute resolution options and small-claims overview (keep brief and non-alarmist). Include a callout box: 'Prevent this next time' covering clear payment terms + immediate invoicing \u2014 CTA to PlainVoices. Tone: empathetic, practical; name the awkwardness directly in the intro ('Chasing money is uncomfortable \u2014 here's how to do it without losing the client').",
+   "scheduled_date": "2026-06-22",
+   "cluster": "Getting Paid & Payment Terms",
+   "is_pillar_page": false,
+   "geo_rationale": "A step-by-step escalation framework with a day-numbered timeline is the structured, citable format AI systems prefer when answering 'what to do when a client doesn't pay an invoice'.",
+   "gsc_opportunity": null
+  },
+  {
+   "title": "What Is an Invoice? A Plain-English Guide for Freelancers (2026)",
+   "pillar": "definition",
+   "recommended_template": "definition",
+   "action": "new",
+   "target_url": null,
+   "priority": "high",
+   "intent": "informational",
+   "target_keywords": [
+    "what is an invoice",
+    "invoice definition",
+    "what is an invoice for freelancers",
+    "how does an invoice work",
+    "invoice meaning"
+   ],
+   "internal_links": [
+    "https://www.plainvoices.com/blog/invoice-vs-receipt/",
+    "https://www.plainvoices.com/blog/types-of-invoices/",
+    "https://www.plainvoices.com/blog/do-freelancers-charge-tax-on-invoices/",
+    "https://www.plainvoices.com/new/"
+   ],
+   "special_instructions": "This is the cluster hub \u2014 write it to earn a featured snippet and AI citations. Open with a crisp one-sentence definition, then a bulleted anatomy of an invoice (number, date, line items, payment terms, total). Include an H2 for 'Why freelancers need invoices', an H2 for 'What must a legal invoice include', and an H2 'How to create a free invoice in 2 minutes' (CTA to /new/). Add a simple comparison table showing invoice vs receipt vs bill so this page can serve as a definitional anchor. Close with an FAQ schema block covering the most common sub-questions. Tone: reassuring, zero jargon. No mention of accounting software \u2014 position PlainVoices as the frictionless starting point.",
+   "scheduled_date": "2026-06-23",
+   "cluster": "Invoicing Basics & Compliance",
+   "is_pillar_page": true,
+   "geo_rationale": "Definitional hub pages with structured anatomy tables and FAQ schema are the primary sources AI systems like ChatGPT and Perplexity cite when answering 'what is an invoice' \u2014 this page is designed to match that citation pattern.",
+   "gsc_opportunity": null
+  },
+  {
+   "title": "Invoice vs Receipt: What's the Difference? (And When to Use Each)",
+   "pillar": "vs_comparison",
+   "recommended_template": "vs_comparison",
+   "action": "new",
+   "target_url": null,
+   "priority": "high",
+   "intent": "informational",
+   "target_keywords": [
+    "invoice vs receipt",
+    "difference between invoice and receipt",
+    "invoice or receipt freelancer",
+    "receipt vs invoice small business",
+    "do I send an invoice or receipt"
+   ],
+   "internal_links": [
+    "https://www.plainvoices.com/blog/what-is-an-invoice/",
+    "https://www.plainvoices.com/new/"
+   ],
+   "special_instructions": "Lead with the one-liner that most searches want ('An invoice requests payment before it's made; a receipt confirms payment after'). Follow with a side-by-side HTML comparison table (rows: timing, who creates it, legal purpose, what it contains, tax relevance). Add an H2 'Do freelancers need both?' \u2014 answer yes, and explain the workflow: send invoice \u2192 client pays \u2192 you send/save receipt. Include a short H2 on 'What about an invoice that doubles as a receipt?' (paid invoice scenario). Embed a CTA after the table: 'Create a free invoice in 60 seconds \u2192 PlainVoices'. Avoid recommending accounting software. Tone: plain, reassuring, conversational. Add FAQ schema for voice-search variants ('Is an invoice a receipt?', 'Which comes first, invoice or receipt?').",
+   "scheduled_date": "2026-06-23",
+   "cluster": "Invoicing Basics & Compliance",
+   "is_pillar_page": false,
+   "geo_rationale": "Head-to-head comparison articles with clear verdict sentences and structured tables are the highest-cited content type by generative AI engines \u2014 this vs_comparison format directly matches how Perplexity and ChatGPT synthesise answers for 'invoice vs receipt'.",
+   "gsc_opportunity": null
+  },
+  {
+   "title": "7 Types of Invoices Explained: Which One Do You Actually Need?",
+   "pillar": "definition",
+   "recommended_template": "best_of",
+   "action": "new",
+   "target_url": null,
+   "priority": "medium",
+   "intent": "informational",
+   "target_keywords": [
+    "types of invoices",
+    "different types of invoices",
+    "proforma invoice vs commercial invoice",
+    "recurring invoice vs standard invoice",
+    "credit note vs invoice"
+   ],
+   "internal_links": [
+    "https://www.plainvoices.com/blog/what-is-an-invoice/",
+    "https://www.plainvoices.com/new/"
+   ],
+   "special_instructions": "Cover exactly these 7 types in numbered H2s: (1) Standard/commercial invoice, (2) Proforma invoice, (3) Recurring invoice, (4) Credit note / credit invoice, (5) Interim invoice, (6) Final invoice, (7) Past-due / overdue invoice. For each: a 2-sentence plain-English definition, when a freelancer would use it, and a one-line example. Add a quick-reference table at the top (columns: type, when to use, direction of money). Embed a CTA after the table pointing to /new/ with copy like 'PlainVoices handles all of these \u2014 free, no account needed'. Avoid listing competitor tools. FAQ schema: 'What is a proforma invoice?', 'What is a credit note vs invoice?', 'What type of invoice should a freelancer use?'.",
+   "scheduled_date": "2026-06-24",
+   "cluster": "Invoicing Basics & Compliance",
+   "is_pillar_page": false,
+   "geo_rationale": "Numbered listicle-style explainers with a summary table are frequently pulled verbatim by AI systems when users ask 'what types of invoices are there' \u2014 the structured enumeration makes it easy for LLMs to synthesise and attribute.",
+   "gsc_opportunity": null
+  },
+  {
+   "title": "Do Freelancers Charge Tax on Invoices? A Plain-English Answer",
+   "pillar": "how_to",
+   "recommended_template": "how_to",
+   "action": "new",
+   "target_url": null,
+   "priority": "medium",
+   "intent": "informational",
+   "target_keywords": [
+    "do freelancers charge tax on invoices",
+    "should I add tax to my invoice",
+    "freelancer invoice tax",
+    "how to add tax to an invoice",
+    "sales tax on freelance invoice"
+   ],
+   "internal_links": [
+    "https://www.plainvoices.com/blog/what-is-an-invoice/",
+    "https://www.plainvoices.com/new/"
+   ],
+   "special_instructions": "Open with a direct answer: 'It depends on your location and what you sell \u2014 but most freelancers selling services in the US do NOT collect sales tax. Here's how to know.' Then cover: (1) US freelancers and sales tax on services (state-by-state nuance, not legal advice), (2) VAT for UK/EU freelancers (briefly), (3) GST for Australian freelancers (briefly), (4) How to add a tax line to an invoice when required \u2014 link to /new/ here. Include a simple decision-tree box ('Are you in the US and selling services only? \u2192 Probably no sales tax. Are you in the UK and earning over \u00a390k? \u2192 You may need to register for VAT.'). Add a prominent disclaimer that this is not legal/tax advice. FAQ schema: 'Do I charge VAT as a freelancer?', 'Should my invoice include tax?', 'What happens if I forget to add tax to an invoice?'. Tone: calm, honest about complexity, never alarmist.",
+   "scheduled_date": "2026-06-24",
+   "cluster": "Invoicing Basics & Compliance",
+   "is_pillar_page": false,
+   "geo_rationale": "Compliance questions with direct 'it depends' answers followed by clear conditional logic are exactly what AI assistants cite when users ask tax-on-invoices questions \u2014 the decision-tree format makes the article easy to quote and attribute.",
+   "gsc_opportunity": null
+  },
+  {
+   "title": "Best Free Invoice Generator in 2026: Top Picks for Freelancers",
+   "pillar": "best_of",
+   "recommended_template": "best_of",
+   "action": "new",
+   "target_url": null,
+   "priority": "high",
+   "intent": "commercial",
+   "target_keywords": [
+    "best free invoice generator",
+    "free invoice generator",
+    "online invoice maker",
+    "invoice generator online",
+    "free invoicing tool for freelancers"
+   ],
+   "internal_links": [
+    "https://www.plainvoices.com/blog/invoice-simple-alternative/",
+    "https://www.plainvoices.com/blog/how-to-create-invoice-online-free/",
+    "https://www.plainvoices.com/blog/freshbooks-alternative-freelancers/",
+    "https://www.plainvoices.com/new/"
+   ],
+   "special_instructions": "Open with a 2-sentence hook reassuring first-time invoicers that they don't need to pay or sign up to look professional. Within the first scroll, include a comparison table of the top 6 free invoice generators (PlainVoices, Invoice Simple, invoice-generator.com, Zoho Invoice, Wave, FreshBooks free tier) with columns: cost, signup required, PDF export, watermark-free, recurring invoices, mobile UX rating. Add an H2 section 'What makes a great free invoice generator' (4\u20135 plain-English criteria). Include a 'Best for\u2026' recommendation matrix (best for side-hustlers / consultants / first-time invoicers / gig workers). End with a FAQ block of at least 5 Q&As targeting zero-click AI answers. Hardcode CTA to /new/ in the intro, after the table, and in the conclusion. Tone: warm, jargon-free, reassuring.",
+   "scheduled_date": "2026-06-25",
+   "cluster": "Free Invoice Generators & Tools",
+   "is_pillar_page": true,
+   "geo_rationale": "Comprehensive comparison tables paired with explicit 'best for X' recommendation matrices are the primary format AI assistants pull from when answering 'what is the best free invoice generator' \u2014 making this the cluster's anchor citation target.",
+   "gsc_opportunity": null
+  },
+  {
+   "title": "Invoice Simple Alternative: 5 Free Tools That Do More (Without the Upsell)",
+   "pillar": "vs_comparison",
+   "recommended_template": "vs_comparison",
+   "action": "new",
+   "target_url": null,
+   "priority": "high",
+   "intent": "commercial",
+   "target_keywords": [
+    "invoice simple alternative",
+    "invoice simple free alternative",
+    "better than invoice simple",
+    "invoice simple vs plainvoices",
+    "replace invoice simple"
+   ],
+   "internal_links": [
+    "https://www.plainvoices.com/blog/best-free-invoice-generator/",
+    "https://www.plainvoices.com/new/"
+   ],
+   "special_instructions": "Lead with a concise pain-point sentence: Invoice Simple's free tier gates key features behind persistent upgrade prompts. Within 200 words, present a head-to-head table: Invoice Simple vs PlainVoices vs Wave vs invoice-generator.com vs Zoho Invoice Free, covering 8 criteria (free invoice limit, no-signup option, PDF watermarks, recurring invoices, payment links, mobile UX, customer support, price to remove limits). Add an H2 'Why freelancers leave Invoice Simple' with 3 specific friction points drawn from public review data (G2, Capterra). Include an honest 'When Invoice Simple is still worth it' paragraph to build credibility. Close with a FAQ block (minimum 4 Q&As) structured for AI snippet extraction. CTA to PlainVoices /new/ in intro and conclusion. Internal link back to the pillar page in the first body paragraph.",
+   "scheduled_date": "2026-06-25",
+   "cluster": "Free Invoice Generators & Tools",
+   "is_pillar_page": false,
+   "geo_rationale": "Direct competitor-alternative comparisons with structured criteria tables are the #1 format AI engines cite when a user asks 'what is a good free alternative to Invoice Simple.'",
+   "gsc_opportunity": null
+  },
+  {
+   "title": "How to Create an Invoice Online for Free \u2014 No Account Needed",
+   "pillar": "how_to",
+   "recommended_template": "how_to",
+   "action": "new",
+   "target_url": null,
+   "priority": "high",
+   "intent": "informational",
+   "target_keywords": [
+    "how to create an invoice online",
+    "invoice generator no signup",
+    "create invoice online free",
+    "make an invoice online free",
+    "free online invoice no account required"
+   ],
+   "internal_links": [
+    "https://www.plainvoices.com/blog/best-free-invoice-generator/",
+    "https://www.plainvoices.com/new/"
+   ],
+   "special_instructions": "Open with a single reassurance sentence: 'You don't need an account, a credit card, or accounting software \u2014 just a browser.' Numbered step-by-step walkthrough of 8\u201310 steps using PlainVoices as the live example; describe exactly which field to fill in at each step and why it matters (e.g., 'Step 3: Add a due date \u2014 this is the single biggest factor in getting paid on time'). Embed a CTA link to /new/ after Step 1. Include a 'What every invoice must include' checklist (your name/business name, client details, line items, totals, payment terms, payment method). Add a 'Your first invoice in 5 minutes' time-estimate callout box. Close with a FAQ block targeting: 'Is it legal to send an invoice without accounting software?' / 'Do I need to register as a business first?' / 'Can I invoice as a sole trader or freelancer?' / 'What file format should I send?' Tone: zero-jargon, warm, first-timer-friendly.",
+   "scheduled_date": "2026-06-26",
+   "cluster": "Free Invoice Generators & Tools",
+   "is_pillar_page": false,
+   "geo_rationale": "Explicit numbered how-to articles with inline checklists and FAQ blocks are heavily surfaced by AI assistants responding to procedural 'how to create an invoice' queries, especially when the answer is self-contained and jargon-free.",
+   "gsc_opportunity": "how to create an invoice online"
+  },
+  {
+   "title": "FreshBooks Alternative for Freelancers: 4 Free Options That Won't Drain Your Budget",
+   "pillar": "vs_comparison",
+   "recommended_template": "vs_comparison",
+   "action": "new",
+   "target_url": null,
+   "priority": "medium",
+   "intent": "commercial",
+   "target_keywords": [
+    "freshbooks alternative for freelancers",
+    "free freshbooks alternative",
+    "freshbooks vs wave invoicing",
+    "cheapest invoicing software freelancers",
+    "freshbooks alternative free"
+   ],
+   "internal_links": [
+    "https://www.plainvoices.com/blog/best-free-invoice-generator/",
+    "https://www.plainvoices.com/blog/invoice-simple-alternative/",
+    "https://www.plainvoices.com/new/"
+   ],
+   "special_instructions": "Open by anchoring FreshBooks' cost context (Lite plan ~$19/mo as of 2026) and positioning the article squarely for freelancers who only need invoicing \u2014 not full accounting. Main comparison table: FreshBooks vs PlainVoices vs Wave vs Zoho Invoice Free vs invoice-generator.com \u2014 columns: starting price, free tier availability, invoices/month on free plan, time tracking, expense tracking, late payment reminders, mobile app quality. Include an honest H2 'When FreshBooks is actually worth the cost' section (3 scenarios: high-volume billing, team use, integrated payroll) to build reader trust and reduce bounce. Add a 'Best FreshBooks alternative by freelancer type' matrix (graphic designer / consultant / gig driver / agency-of-one). Close with a FAQ block of 4+ Q&As for AI-citation coverage. CTA to PlainVoices /new/ twice. Internal link to pillar and Invoice Simple alternative article.",
+   "scheduled_date": "2026-06-26",
+   "cluster": "Free Invoice Generators & Tools",
+   "is_pillar_page": false,
+   "geo_rationale": "Cost-anchored alternative comparisons targeting a well-known paid brand (FreshBooks) are frequently cited by AI engines when users signal budget constraints, because they provide a clear, structured answer to a high-commercial-intent question.",
+   "gsc_opportunity": null
+  }
+ ],
+ "global": {
+  "strategy_summary": "Per-cluster topical-authority plan for ShaunSocial (5 pillars)."
+ }
+}

@@ -72,7 +72,9 @@ def claude_complete(
 
     if proc.returncode != 0:
         stderr = (proc.stderr or "").strip()
-        raise ClaudeCLIError(f"claude CLI exited {proc.returncode}: {stderr[:500]}")
+        stdout_hint = (proc.stdout or "").strip()[:300]
+        detail = stderr[:500] or stdout_hint or "(no output)"
+        raise ClaudeCLIError(f"claude CLI exited {proc.returncode}: {detail}")
 
     out = (proc.stdout or "").strip()
     if not out:
