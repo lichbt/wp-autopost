@@ -128,3 +128,13 @@ clusters:
 
 posts_per_day: 2
 geo_focus: global (English-speaking markets)
+
+# Personas suited to MooDatingScript's tone: professional, direct, conversion-focused
+# for decisive entrepreneurs, developers, and agencies evaluating a script to buy.
+# Excludes: educator (audience is decisive buyers, not first-timers needing hand-holding),
+#            journalist (neutral, fact-first voice doesn't drive a purchase decision).
+allowed_personas:
+  - expert_practitioner
+  - business_strategist
+  - data_analyst
+  - critical_reviewer
