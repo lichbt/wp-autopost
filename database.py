@@ -735,6 +735,19 @@ def reconcile_md_topic(topic_id: int, slug: str, content_md: str = None) -> bool
     return changed
 
 
+def get_topics_min(site_id: int) -> List[Dict]:
+    """Return [{id, title, slug}] for every topic of a site (retired rows included,
+    so a returning markdown file can revive its tombstoned row). Used by md_sync to
+    match content files to existing DB rows."""
+    conn = get_db_connection()
+    rows = conn.execute(
+        "SELECT id, title, COALESCE(slug,'') AS slug FROM topics WHERE site_id = ?",
+        (site_id,),
+    ).fetchall()
+    conn.close()
+    return [dict(r) for r in rows]
+
+
 def retire_missing_md_topics(site_id: int, present_ids) -> int:
     """
     Retire markdown-registry rows whose source .md file is no longer in the content

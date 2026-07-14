@@ -71,6 +71,16 @@ def test_scan_missing_dir_returns_empty():
     assert md_sync.scan_md_files("/no/such/path") == []
 
 
+def test_scan_handles_crlf_frontmatter(md_site):
+    # Windows CRLF line endings must parse the same as LF.
+    (md_site["repo"] / "crlf.md").write_bytes(
+        b'---\r\ntitle: "CRLF Article"\r\nslug: "crlf-article"\r\ndate: 2026-07-01\r\n---\r\n\r\nBody.\r\n'
+    )
+    found = md_sync.scan_md_files(str(md_site["repo"]))
+    assert found and found[0]["title"] == "CRLF Article"
+    assert found[0]["slug"] == "crlf-article"
+
+
 # ── sync → DB ───────────────────────────────────────────────────────────────────
 
 def test_sync_creates_published_stubs(md_site):
@@ -238,6 +248,42 @@ def test_sync_never_retires_rows_without_content_md(md_site):
         "SELECT retired_at FROM topics WHERE site_id=? AND slug='legacy-post'", (md_site["id"],)
     ).fetchone()
     assert legacy["retired_at"] is None
+
+
+def test_ambiguous_title_does_not_mislink(md_site):
+    # Two slugless draft rows normalize to the SAME title. A file with that title
+    # must NOT be linked to either (ambiguous) — it registers as its own row.
+    plan_id = add_plan(md_site["id"], "raw", None)
+    add_topics_bulk(md_site["id"], plan_id, [
+        {"title": "Invoice Guide", "slug": ""},
+        {"title": "Invoice Guide", "slug": ""},
+    ])
+
+    _write_md(md_site["repo"], "invoice-guide.md", title="Invoice Guide", slug="invoice-guide")
+    stats = md_sync.sync_md_to_db(md_site["id"])
+    assert stats["created"] == 1 and stats["updated"] == 0   # new row, no mislink
+
+    # The two ambiguous rows are untouched — neither had its slug backfilled (the
+    # real "was it mislinked?" signal) — and the file registered as its own row.
+    n_slugless = get_db_connection().execute(
+        "SELECT COUNT(*) c FROM topics WHERE site_id=? AND COALESCE(slug,'')=''", (md_site["id"],)
+    ).fetchone()["c"]
+    assert n_slugless == 2
+    assert get_db_connection().execute(
+        "SELECT COUNT(*) c FROM topics WHERE site_id=? AND slug='invoice-guide'", (md_site["id"],)
+    ).fetchone()["c"] == 1
+
+
+def test_two_files_same_title_both_registered(md_site):
+    # Two distinct files that normalize to the same title (different slugs) must both
+    # register — the second must not be silently swallowed as already_synced.
+    _write_md(md_site["repo"], "one.md", title="Same Title", slug="one")
+    _write_md(md_site["repo"], "two.md", title="Same Title", slug="two")
+    stats = md_sync.sync_md_to_db(md_site["id"])
+    assert stats["created"] == 2
+    slugs = {r["slug"] for r in get_db_connection().execute(
+        "SELECT slug FROM topics WHERE site_id=?", (md_site["id"],)).fetchall()}
+    assert {"one", "two"} <= slugs
 
 
 def test_sync_missing_repo_is_tolerant(db_conn):

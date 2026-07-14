@@ -25,13 +25,14 @@ Usage (programmatic, e.g. before plan generation):
 
 import os
 import re
+from collections import Counter
 from typing import Dict, List, Optional
 
 import yaml
 
 from database import (
     get_site,
-    get_db_connection,
+    get_topics_min,
     get_or_create_md_import_plan,
     import_md_post_stub,
     reconcile_md_topic,
@@ -48,7 +49,9 @@ _FRONTMATTER_RE = re.compile(r"^\s*---\s*\n(.*?)\n---\s*\n", re.DOTALL)
 def _parse_frontmatter(text: str) -> Dict:
     """Return the YAML frontmatter of a markdown document as a dict, or {} if the
     file has none / it doesn't parse. Tolerant by design — a malformed file must
-    not abort a whole-repo scan."""
+    not abort a whole-repo scan. Line endings are normalized first so CRLF (Windows)
+    files parse the same as LF."""
+    text = (text or "").replace("\r\n", "\n").replace("\r", "\n")
     m = _FRONTMATTER_RE.match(text)
     if not m:
         return {}
@@ -157,12 +160,15 @@ def sync_md_to_db(site_id: int) -> Dict[str, int]:
         )
         return stats
 
-    # Load existing rows once and index by slug + normalized title.
-    rows = get_db_connection().execute(
-        "SELECT id, title, slug FROM topics WHERE site_id = ?", (site_id,)
-    ).fetchall()
+    # Load existing rows once and index by slug + normalized title. The title index
+    # only keeps titles that are UNIQUE across the site's rows — an ambiguous title
+    # (two rows normalize the same) must fall through to a fresh stub rather than
+    # risk linking a file to the wrong row.
+    rows = get_topics_min(site_id)
     by_slug = {(r["slug"] or "").strip().lower(): r["id"] for r in rows if (r["slug"] or "").strip()}
-    by_title = {_norm_title(r["title"]): r["id"] for r in rows}
+    title_counts = Counter(_norm_title(r["title"]) for r in rows)
+    by_title = {_norm_title(r["title"]): r["id"]
+                for r in rows if title_counts[_norm_title(r["title"])] == 1}
     matched_ids = set()
 
     plan_id = get_or_create_md_import_plan(site_id)
@@ -178,10 +184,10 @@ def sync_md_to_db(site_id: int) -> Dict[str, int]:
                     logger.info(f"[md_sync] Linked & published: '{title}' (slug={slug})")
                 else:
                     stats["already_synced"] += 1
-            elif topic_id:
-                # Already matched by an earlier file this run — nothing to do.
-                stats["already_synced"] += 1
             else:
+                # No match, OR the matched row was already claimed by an earlier file
+                # this run (two files → one row is a collision) → this is a distinct
+                # article; register it as its own row rather than silently dropping it.
                 new_id = import_md_post_stub(site_id, plan_id, title, slug, content_md=raw)
                 if new_id:
                     by_slug[slug] = new_id
