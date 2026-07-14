@@ -226,6 +226,13 @@ def _run_migrations():
         # Topic cluster / hub this article belongs to (Tier 2)
         ("cluster", "TEXT"),
         ("is_pillar_page", "INTEGER DEFAULT 0"),
+        # Canonical markdown mirror for markdown_export sites: the exact on-disk
+        # .md file (frontmatter + body) so the DB can rebuild the content repo,
+        # not just index it. NULL for rows not sourced from a markdown file.
+        ("content_md", "TEXT"),
+        # Set when a markdown row's source .md file disappeared from the content
+        # repo — retires it from dedup/registry without deleting history.
+        ("retired_at", "TIMESTAMP"),
     ]
 
     for col, col_type in new_site_cols:
@@ -523,7 +530,7 @@ def get_topics_summary(site_id: int) -> List[Dict]:
     cursor.execute("""
         SELECT title, pillar, status, intent, target_keywords, scheduled_date, created_at
         FROM topics
-        WHERE site_id = ?
+        WHERE site_id = ? AND retired_at IS NULL
         ORDER BY created_at DESC
         LIMIT 200
     """, (site_id,))
@@ -629,6 +636,144 @@ def import_wp_post_stub(
     conn.commit()
     conn.close()
     return topic_id
+
+
+def get_or_create_md_import_plan(site_id: int) -> int:
+    """
+    Return the plan_id of the 'Markdown Import' pseudo-plan for this site.
+    Creates it if it doesn't exist yet (idempotent). The markdown_export
+    analog of get_or_create_import_plan — needed because topics.plan_id is
+    NOT NULL with a FK constraint.
+    """
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    cursor.execute(
+        "SELECT id FROM plans WHERE site_id = ? AND raw_markdown = 'Markdown Import' LIMIT 1",
+        (site_id,),
+    )
+    row = cursor.fetchone()
+    if row:
+        conn.close()
+        return row["id"]
+    cursor.execute(
+        "INSERT INTO plans (site_id, raw_markdown, extracted_json) VALUES (?, ?, ?)",
+        (site_id, "Markdown Import",
+         '{"global": {"strategy_summary": "Imported from markdown content repo"}, "topics": []}'),
+    )
+    plan_id = cursor.lastrowid
+    conn.commit()
+    conn.close()
+    logger.info(f"Created markdown import plan for site {site_id} (plan_id={plan_id})")
+    return plan_id
+
+
+def import_md_post_stub(
+    site_id: int, plan_id: int,
+    title: str, slug: str, content_md: str = None,
+) -> int:
+    """
+    Insert a minimal stub topic row for a markdown_export article found on disk
+    but not already in the DB. Sets status='published' (for a markdown site the
+    file existing in the content repo IS the published state) and pillar='imported'
+    so the row is identifiable as reverse-synced from the content repo. `content_md`
+    stores the raw on-disk file so the DB can rebuild it.
+    Returns new topic_id, or 0 if the slug already exists.
+    """
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    # Guard against duplicate calls — markdown articles have no wp_post_id, so
+    # slug is the identity.
+    cursor.execute(
+        "SELECT id FROM topics WHERE site_id = ? AND slug = ? LIMIT 1",
+        (site_id, slug),
+    )
+    if cursor.fetchone():
+        conn.close()
+        return 0
+    cursor.execute("""
+        INSERT INTO topics
+            (site_id, plan_id, title, slug, status, priority, pillar, content_md, attempts)
+        VALUES (?, ?, ?, ?, 'published', 'medium', 'imported', ?, 0)
+    """, (site_id, plan_id, title, slug, content_md))
+    topic_id = cursor.lastrowid
+    conn.commit()
+    conn.close()
+    return topic_id
+
+
+def reconcile_md_topic(topic_id: int, slug: str, content_md: str = None) -> bool:
+    """
+    Reconcile an existing topic against a markdown file on disk: backfill its slug
+    if empty (the pipeline often left draft rows slug-less), mark it published (for
+    a markdown site the file existing IS the published state), store/refresh the
+    canonical markdown mirror, and clear any prior retirement. Never overwrites an
+    existing non-empty slug. Returns True if anything actually changed (slug, status,
+    content, or retirement) so a re-run with an unchanged file is idempotent.
+    """
+    conn = get_db_connection()
+    row = conn.execute(
+        "SELECT slug, status, content_md, retired_at FROM topics WHERE id = ?", (topic_id,)
+    ).fetchone()
+    if not row:
+        conn.close()
+        return False
+    new_slug = row["slug"] if (row["slug"] or "").strip() else slug
+    changed = (
+        new_slug != row["slug"]
+        or row["status"] != "published"
+        or row["content_md"] != content_md
+        or row["retired_at"] is not None
+    )
+    if changed:
+        conn.execute(
+            "UPDATE topics SET slug = ?, status = 'published', content_md = ?, "
+            "retired_at = NULL, updated_at = CURRENT_TIMESTAMP WHERE id = ?",
+            (new_slug, content_md, topic_id),
+        )
+        conn.commit()
+    conn.close()
+    return changed
+
+
+def get_topics_min(site_id: int) -> List[Dict]:
+    """Return [{id, title, slug}] for every topic of a site (retired rows included,
+    so a returning markdown file can revive its tombstoned row). Used by md_sync to
+    match content files to existing DB rows."""
+    conn = get_db_connection()
+    rows = conn.execute(
+        "SELECT id, title, COALESCE(slug,'') AS slug FROM topics WHERE site_id = ?",
+        (site_id,),
+    ).fetchall()
+    conn.close()
+    return [dict(r) for r in rows]
+
+
+def retire_missing_md_topics(site_id: int, present_ids) -> int:
+    """
+    Retire markdown-registry rows whose source .md file is no longer in the content
+    repo. Only rows that were themselves synced from a file (content_md IS NOT NULL)
+    and are not already retired are eligible — so rows that predate markdown mirroring
+    (e.g. articles published before content_md tracking) are never touched. `present_ids`
+    is the set of topic ids matched to a file this run. Returns the number retired.
+    """
+    ids = set(present_ids)
+    conn = get_db_connection()
+    rows = conn.execute(
+        "SELECT id FROM topics WHERE site_id = ? AND content_md IS NOT NULL "
+        "AND retired_at IS NULL",
+        (site_id,),
+    ).fetchall()
+    to_retire = [r["id"] for r in rows if r["id"] not in ids]
+    for tid in to_retire:
+        conn.execute(
+            "UPDATE topics SET retired_at = CURRENT_TIMESTAMP, updated_at = CURRENT_TIMESTAMP "
+            "WHERE id = ?",
+            (tid,),
+        )
+    if to_retire:
+        conn.commit()
+    conn.close()
+    return len(to_retire)
 
 
 def get_all_topic_wp_ids(site_id: int) -> set:

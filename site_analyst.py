@@ -506,10 +506,13 @@ def generate_plan_interactive(site_id: int, num_topics: int = 30, fresh_data: bo
 
     gsc = get_gsc_summary(site_id)
     ga4 = get_ga4_summary(site_id)
-    existing = get_topics_summary(site_id)
 
-    # Fetch live WP posts so Claude avoids proposing duplicates.
-    # WordPress-only — non-WP (markdown_export) sites dedup against the DB only.
+    # Fetch the "already written" set so Claude avoids proposing duplicates.
+    #   WordPress    → live posts via the REST API.
+    #   markdown_export → the .md files in the content repo ARE the published
+    #                     articles; reconcile them into the DB first (so the
+    #                     existing-topics summary below is complete), then feed
+    #                     the same list to the planner prompt.
     from publisher import is_wordpress
     wp_posts: List[Dict] = []
     if not DRY_RUN and is_wordpress(site):
@@ -519,6 +522,20 @@ def generate_plan_interactive(site_id: int, num_topics: int = 30, fresh_data: bo
             print(GREEN(f"  ✓ Live WP posts fetched: {len(wp_posts)}"))
         except Exception as exc:
             print(YELLOW(f"  ⚠ Could not fetch live WP posts: {exc}"))
+    elif (site.get("platform") or "") == "markdown_export":
+        try:
+            from md_sync import sync_md_to_db, get_md_post_list
+            stats = sync_md_to_db(site_id)
+            wp_posts = get_md_post_list(site)
+            print(GREEN(
+                f"  ✓ Markdown repo synced: {stats['total_md']} file(s) "
+                f"(+{stats['created']} new, {stats['updated']} marked published)"
+            ))
+        except Exception as exc:
+            print(YELLOW(f"  ⚠ Could not sync markdown content repo: {exc}"))
+
+    # Read AFTER the markdown sync so newly-registered articles are included.
+    existing = get_topics_summary(site_id)
 
     # Tier 1: performance feedback signals (striking-distance, pillar perf, decay)
     planner_signals = ""
