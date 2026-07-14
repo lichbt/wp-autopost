@@ -411,12 +411,13 @@ def find_plan_duplicates(site_id: int, proposed: List, include_live: bool = True
     for t in _get_existing_topic_titles(site_id):
         existing.append({"title": t["title"], "slug": _norm_slug(t["slug"]),
                          "source": f"db:{t['status']}", "tok": _dedup_tokens(t["title"])})
-    if include_live:
+
+    site = get_site(site_id)
+    if include_live and site:
         try:
-            site = get_site(site_id)
             # Include unpublished work — a draft/pending/scheduled post already
             # covers a topic, so it must count as an existing candidate.
-            live = fetch_all_wp_posts(site, statuses="publish,draft,pending,future") if site else []
+            live = fetch_all_wp_posts(site, statuses="publish,draft,pending,future")
             for L in live:
                 st = L.get("status", "publish")
                 existing.append({"title": L.get("title", ""), "slug": _norm_slug(L.get("slug", "")),
@@ -424,6 +425,19 @@ def find_plan_duplicates(site_id: int, proposed: List, include_live: bool = True
                                  "tok": _dedup_tokens(L.get("title", ""))})
         except Exception as exc:
             logger.warning(f"[dedup] live fetch skipped: {exc}")
+
+    # markdown_export sites have no live API — the articles already written are the
+    # .md files in the content repo. Scan them so a plan dedups against real content
+    # regardless of include_live (callers pass include_live=False for non-WP sites).
+    if site and (site.get("platform") or "") == "markdown_export":
+        try:
+            from md_sync import get_md_post_list
+            for M in get_md_post_list(site):
+                existing.append({"title": M.get("title", ""), "slug": _norm_slug(M.get("slug", "")),
+                                 "source": "file", "tok": _dedup_tokens(M.get("title", ""))})
+        except Exception as exc:
+            logger.warning(f"[dedup] markdown scan skipped: {exc}")
+
     by_slug = {e["slug"]: e for e in existing if e["slug"]}
 
     unique, duplicates = [], []

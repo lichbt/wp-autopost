@@ -631,6 +631,94 @@ def import_wp_post_stub(
     return topic_id
 
 
+def get_or_create_md_import_plan(site_id: int) -> int:
+    """
+    Return the plan_id of the 'Markdown Import' pseudo-plan for this site.
+    Creates it if it doesn't exist yet (idempotent). The markdown_export
+    analog of get_or_create_import_plan — needed because topics.plan_id is
+    NOT NULL with a FK constraint.
+    """
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    cursor.execute(
+        "SELECT id FROM plans WHERE site_id = ? AND raw_markdown = 'Markdown Import' LIMIT 1",
+        (site_id,),
+    )
+    row = cursor.fetchone()
+    if row:
+        conn.close()
+        return row["id"]
+    cursor.execute(
+        "INSERT INTO plans (site_id, raw_markdown, extracted_json) VALUES (?, ?, ?)",
+        (site_id, "Markdown Import",
+         '{"global": {"strategy_summary": "Imported from markdown content repo"}, "topics": []}'),
+    )
+    plan_id = cursor.lastrowid
+    conn.commit()
+    conn.close()
+    logger.info(f"Created markdown import plan for site {site_id} (plan_id={plan_id})")
+    return plan_id
+
+
+def import_md_post_stub(
+    site_id: int, plan_id: int,
+    title: str, slug: str,
+) -> int:
+    """
+    Insert a minimal stub topic row for a markdown_export article found on disk
+    but not already in the DB. Sets status='published' (for a markdown site the
+    file existing in the content repo IS the published state) and pillar='imported'
+    so the row is identifiable as reverse-synced from the content repo.
+    Returns new topic_id, or 0 if the slug already exists.
+    """
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    # Guard against duplicate calls — markdown articles have no wp_post_id, so
+    # slug is the identity.
+    cursor.execute(
+        "SELECT id FROM topics WHERE site_id = ? AND slug = ? LIMIT 1",
+        (site_id, slug),
+    )
+    if cursor.fetchone():
+        conn.close()
+        return 0
+    cursor.execute("""
+        INSERT INTO topics
+            (site_id, plan_id, title, slug, status, priority, pillar, attempts)
+        VALUES (?, ?, ?, ?, 'published', 'medium', 'imported', 0)
+    """, (site_id, plan_id, title, slug))
+    topic_id = cursor.lastrowid
+    conn.commit()
+    conn.close()
+    return topic_id
+
+
+def reconcile_md_topic(topic_id: int, slug: str) -> bool:
+    """
+    Reconcile an existing topic against a markdown file on disk: backfill its slug
+    if empty (the pipeline often left draft rows slug-less) and mark it published
+    (for a markdown site the file existing IS the published state). Never overwrites
+    an existing non-empty slug. Returns True if anything actually changed, so a
+    re-run of the sync is idempotent.
+    """
+    conn = get_db_connection()
+    row = conn.execute("SELECT slug, status FROM topics WHERE id = ?", (topic_id,)).fetchone()
+    if not row:
+        conn.close()
+        return False
+    new_slug = row["slug"] if (row["slug"] or "").strip() else slug
+    changed = (new_slug != row["slug"]) or (row["status"] != "published")
+    if changed:
+        conn.execute(
+            "UPDATE topics SET slug = ?, status = 'published', updated_at = CURRENT_TIMESTAMP "
+            "WHERE id = ?",
+            (new_slug, topic_id),
+        )
+        conn.commit()
+    conn.close()
+    return changed
+
+
 def get_all_topic_wp_ids(site_id: int) -> set:
     """Return set of all wp_post_id integers tracked in the DB for this site."""
     conn = get_db_connection()

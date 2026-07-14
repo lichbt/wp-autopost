@@ -73,6 +73,10 @@ Examples:
         help="Sync all live WordPress posts into DB (run once to bootstrap; safe to re-run)",
     )
     parser.add_argument(
+        "--sync-md", action="store_true",
+        help="Sync a markdown_export site's content repo (.md files) into DB (safe to re-run)",
+    )
+    parser.add_argument(
         "--reconcile", action="store_true",
         help="Mark pending topics that already exist live as published+linked (plan↔live self-heal)",
     )
@@ -150,6 +154,20 @@ Examples:
         )
         if result['created'] > 0:
             print(f"\n  ✓ {result['created']} historical posts imported — plan generation will now avoid duplicating them.")
+
+    elif args.site and args.sync_md:
+        from md_sync import sync_md_to_db
+        print(f"Syncing markdown content repo for site {args.site}...")
+        result = sync_md_to_db(args.site)
+        print(
+            f"\n  Total .md files:  {result['total_md']}\n"
+            f"  Newly imported:   {result['created']}\n"
+            f"  Marked published: {result['updated']}\n"
+            f"  Already synced:   {result['already_synced']}\n"
+            f"  Errors:           {result['errors']}"
+        )
+        if result['created'] or result['updated']:
+            print(f"\n  ✓ Registry reconciled — plan generation will now avoid duplicating these articles.")
 
     elif args.site and args.reconcile:
         from wp_sync import reconcile_pending_against_live
