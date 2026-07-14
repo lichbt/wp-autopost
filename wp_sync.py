@@ -388,8 +388,11 @@ def _overlap(a: set, b: set) -> float:
 
 def _get_existing_topic_titles(site_id: int) -> List[Dict]:
     conn = get_db_connection()
+    # Exclude retired rows (markdown files that were deleted from the content repo)
+    # so a re-created article isn't blocked by its own tombstone.
     rows = conn.execute(
-        "SELECT title, COALESCE(slug,'') slug, status FROM topics WHERE site_id = ?",
+        "SELECT title, COALESCE(slug,'') slug, status FROM topics "
+        "WHERE site_id = ? AND retired_at IS NULL",
         (site_id,),
     ).fetchall()
     conn.close()

@@ -77,15 +77,18 @@ def test_sync_creates_published_stubs(md_site):
     _write_md(md_site["repo"], "a.md", title="Article A", slug="a")
     _write_md(md_site["repo"], "b.md", title="Article B", slug="b")
     stats = md_sync.sync_md_to_db(md_site["id"])
-    assert stats == {"total_md": 2, "created": 2, "updated": 0, "already_synced": 0, "errors": 0}
+    assert stats == {"total_md": 2, "created": 2, "updated": 0, "already_synced": 0,
+                     "retired": 0, "errors": 0}
 
     rows = get_db_connection().execute(
-        "SELECT slug, status, pillar FROM topics WHERE site_id = ? ORDER BY slug",
+        "SELECT slug, status, pillar, content_md FROM topics WHERE site_id = ? ORDER BY slug",
         (md_site["id"],),
     ).fetchall()
     assert [r["slug"] for r in rows] == ["a", "b"]
     assert all(r["status"] == "published" for r in rows)
     assert all(r["pillar"] == "imported" for r in rows)
+    # raw .md mirror stored so the DB can rebuild the file
+    assert all(r["content_md"] and "---" in r["content_md"] for r in rows)
 
 
 def test_sync_is_idempotent(md_site):
@@ -155,6 +158,86 @@ def test_sync_links_slugless_draft_by_title(md_site):
         "SELECT COUNT(*) c FROM topics WHERE site_id=? AND title LIKE 'Net 30%'", (md_site["id"],)
     ).fetchone()["c"]
     assert n == 1
+
+
+def test_sync_stores_and_refreshes_content_md(md_site):
+    _write_md(md_site["repo"], "a.md", title="Article A", slug="a", extra="First body.")
+    md_sync.sync_md_to_db(md_site["id"])
+    row = get_db_connection().execute(
+        "SELECT content_md FROM topics WHERE site_id=? AND slug='a'", (md_site["id"],)
+    ).fetchone()
+    assert "First body." in row["content_md"]
+
+    # Re-sync unchanged → no-op (idempotent).
+    stats = md_sync.sync_md_to_db(md_site["id"])
+    assert stats["updated"] == 0 and stats["already_synced"] == 1
+
+    # Edit the file → content mirror refreshes and it's reported as updated.
+    _write_md(md_site["repo"], "a.md", title="Article A", slug="a", extra="Edited body.")
+    stats = md_sync.sync_md_to_db(md_site["id"])
+    assert stats["updated"] == 1
+    row = get_db_connection().execute(
+        "SELECT content_md FROM topics WHERE site_id=? AND slug='a'", (md_site["id"],)
+    ).fetchone()
+    assert "Edited body." in row["content_md"]
+
+
+def test_sync_retires_deleted_file(md_site):
+    _write_md(md_site["repo"], "hourly.md", title="How to Invoice for Hourly Work", slug="hourly")
+    _write_md(md_site["repo"], "net30.md", title="Net 30 Payment Terms Explained", slug="net30")
+    md_sync.sync_md_to_db(md_site["id"])
+
+    # Delete one file, re-sync → its row is retired (not deleted).
+    (md_site["repo"] / "net30.md").unlink()
+    stats = md_sync.sync_md_to_db(md_site["id"])
+    assert stats["retired"] == 1 and stats["total_md"] == 1
+
+    row = get_db_connection().execute(
+        "SELECT status, retired_at FROM topics WHERE site_id=? AND slug='net30'", (md_site["id"],)
+    ).fetchone()
+    assert row["retired_at"] is not None    # tombstoned, row still present
+
+    # A retired article must NOT block re-proposing it in a new plan.
+    res = wp_sync.find_plan_duplicates(
+        md_site["id"], [{"title": "Net 30 Payment Terms Explained", "slug": "net30b"}],
+        include_live=False)
+    assert len(res["duplicates"]) == 0
+
+
+def test_retired_row_revived_when_file_returns(md_site):
+    _write_md(md_site["repo"], "a.md", title="Article A", slug="a")
+    md_sync.sync_md_to_db(md_site["id"])
+    (md_site["repo"] / "a.md").unlink()
+    md_sync.sync_md_to_db(md_site["id"])            # retires it
+
+    # File comes back → row revived, no duplicate created.
+    _write_md(md_site["repo"], "a.md", title="Article A", slug="a")
+    stats = md_sync.sync_md_to_db(md_site["id"])
+    assert stats["retired"] == 0
+    rows = get_db_connection().execute(
+        "SELECT status, retired_at FROM topics WHERE site_id=? AND slug='a'", (md_site["id"],)
+    ).fetchall()
+    assert len(rows) == 1 and rows[0]["retired_at"] is None and rows[0]["status"] == "published"
+
+
+def test_sync_never_retires_rows_without_content_md(md_site):
+    # A pre-existing published row with no .md mirror (predates content_md tracking)
+    # must never be retired, even though no file matches it.
+    plan_id = add_plan(md_site["id"], "raw", None)
+    add_topics_bulk(md_site["id"], plan_id, [{"title": "Legacy Post", "slug": "legacy-post"}])
+    get_db_connection().execute(
+        "UPDATE topics SET status='published' WHERE site_id=? AND slug='legacy-post'",
+        (md_site["id"],),
+    )
+    get_db_connection().commit()
+
+    _write_md(md_site["repo"], "a.md", title="Article A", slug="a")
+    stats = md_sync.sync_md_to_db(md_site["id"])
+    assert stats["retired"] == 0
+    legacy = get_db_connection().execute(
+        "SELECT retired_at FROM topics WHERE site_id=? AND slug='legacy-post'", (md_site["id"],)
+    ).fetchone()
+    assert legacy["retired_at"] is None
 
 
 def test_sync_missing_repo_is_tolerant(db_conn):

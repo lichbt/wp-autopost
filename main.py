@@ -164,6 +164,7 @@ Examples:
             f"  Newly imported:   {result['created']}\n"
             f"  Marked published: {result['updated']}\n"
             f"  Already synced:   {result['already_synced']}\n"
+            f"  Retired (gone):   {result['retired']}\n"
             f"  Errors:           {result['errors']}"
         )
         if result['created'] or result['updated']:

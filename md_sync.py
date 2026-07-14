@@ -35,6 +35,7 @@ from database import (
     get_or_create_md_import_plan,
     import_md_post_stub,
     reconcile_md_topic,
+    retire_missing_md_topics,
 )
 from logger import logger
 
@@ -104,7 +105,7 @@ def scan_md_files(content_repo_path: str) -> List[Dict]:
         if not slug:
             continue
         out.append({"title": title, "slug": slug,
-                    "date": front.get("date"), "path": path})
+                    "date": front.get("date"), "path": path, "raw": text})
     return out
 
 
@@ -128,13 +129,18 @@ def sync_md_to_db(site_id: int) -> Dict[str, int]:
       1. match an existing DB row by slug, else by normalized title (the pipeline
          often left generated draft rows with an EMPTY slug, so slug alone misses
          them and would create duplicates);
-      2. matched → backfill the slug if empty + mark published (idempotent);
-      3. no match → new stub created (status='published').
+      2. matched → backfill the slug if empty + mark published + store the raw .md
+         mirror (idempotent — unchanged file is a no-op);
+      3. no match → new stub created (status='published') with the .md mirror.
+    Files that vanished from the repo retire their DB row (content-mirrored rows
+    only), so the registry stays a two-way source of truth.
 
     Returns stats dict:
-      {"total_md": N, "created": N, "updated": N, "already_synced": N, "errors": N}
+      {"total_md": N, "created": N, "updated": N, "already_synced": N,
+       "retired": N, "errors": N}
     """
-    stats = {"total_md": 0, "created": 0, "updated": 0, "already_synced": 0, "errors": 0}
+    stats = {"total_md": 0, "created": 0, "updated": 0, "already_synced": 0,
+             "retired": 0, "errors": 0}
 
     site = get_site(site_id)
     if not site:
@@ -162,12 +168,12 @@ def sync_md_to_db(site_id: int) -> Dict[str, int]:
     plan_id = get_or_create_md_import_plan(site_id)
 
     for f in files:
-        slug, title = f["slug"], f["title"]
+        slug, title, raw = f["slug"], f["title"], f.get("raw")
         try:
             topic_id = by_slug.get(slug) or by_title.get(_norm_title(title))
             if topic_id and topic_id not in matched_ids:
                 matched_ids.add(topic_id)
-                if reconcile_md_topic(topic_id, slug):
+                if reconcile_md_topic(topic_id, slug, content_md=raw):
                     stats["updated"] += 1
                     logger.info(f"[md_sync] Linked & published: '{title}' (slug={slug})")
                 else:
@@ -176,9 +182,10 @@ def sync_md_to_db(site_id: int) -> Dict[str, int]:
                 # Already matched by an earlier file this run — nothing to do.
                 stats["already_synced"] += 1
             else:
-                new_id = import_md_post_stub(site_id, plan_id, title, slug)
+                new_id = import_md_post_stub(site_id, plan_id, title, slug, content_md=raw)
                 if new_id:
                     by_slug[slug] = new_id
+                    matched_ids.add(new_id)
                     stats["created"] += 1
                     logger.info(f"[md_sync] Imported stub: '{title}' (slug={slug})")
                 else:
@@ -186,6 +193,14 @@ def sync_md_to_db(site_id: int) -> Dict[str, int]:
         except Exception as exc:
             logger.warning(f"[md_sync] Error processing '{slug}': {exc}")
             stats["errors"] += 1
+
+    # Two-way reconcile: retire content-mirrored rows whose .md file is now gone.
+    try:
+        stats["retired"] = retire_missing_md_topics(site_id, matched_ids)
+        if stats["retired"]:
+            logger.info(f"[md_sync] Retired {stats['retired']} row(s) whose .md file was removed")
+    except Exception as exc:
+        logger.warning(f"[md_sync] Retire pass skipped: {exc}")
 
     logger.info(
         f"[md_sync] site {site_id} done — "
