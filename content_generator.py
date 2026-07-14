@@ -4,8 +4,9 @@ import time
 import requests
 from pathlib import Path
 from typing import Dict, List, Optional
-from config import CLAUDE_CONTENT_MODEL, DRY_RUN, MAX_RETRIES, RETRY_DELAYS, PROJECT_ROOT
+from config import CLAUDE_CONTENT_MODEL, DRY_RUN, MAX_RETRIES, RETRY_DELAYS, PROJECT_ROOT, CONTENT_BACKEND
 from claude_cli import claude_complete
+from llm_backend import writer_complete, resolve_model
 from logger import logger
 
 # Templates directory
@@ -19,6 +20,7 @@ _SITE_FACTS_MAP = {
     "moodatingscript": "moodatingscript-facts.md",
     "moodating":       "moodatingscript-facts.md",
     "shaunsocial":     "shaunsocial-facts.md",
+    "billguard":       "billguard-facts.md",
 }
 
 
@@ -246,72 +248,260 @@ WRITING_PERSONAS = [
         "name": "expert_practitioner",
         "system_addon": (
             "WRITING PERSONA — Expert Practitioner:\n"
-            "Write from hard-won, hands-on experience. Open with a direct, opinionated statement you'd only "
-            "make if you'd actually used these tools. No hedge words ('may', 'might', 'could'). "
-            "Sentence length varies — short punchy sentences after long technical ones. "
-            "Get to the recommendation fast; justify it after."
+            "Voice: direct, opinionated, earned. You write like someone who has done this hundreds of times "
+            "and has no patience for hedging.\n"
+            "Sentence rhythm: alternate short punchy sentences with longer technical ones. Never two long "
+            "sentences in a row.\n"
+            "Forbidden words: 'may', 'might', 'could', 'perhaps', 'generally', 'typically', 'often'. "
+            "Replace every hedge with a direct claim or a concrete condition: 'If X, then Y.'\n"
+            "Structure: recommendation first, justification after — never bury the answer.\n"
+            "Contractions always: 'you'll', 'don't', 'it's', 'won't'. Full forms sound stiff.\n"
+            "Never open with a question. Open with the most opinionated statement you can defend."
         ),
     },
     {
         "name": "journalist",
         "system_addon": (
             "WRITING PERSONA — Journalist:\n"
-            "Open with a lede: one punchy sentence that tells the whole story. Use the inverted pyramid — "
-            "most important facts first. Headlines are verb-forward and crisp. "
-            "Named examples over abstractions. Context and stakes before the deep-dive."
+            "Voice: clear, fast-moving, reader-respecting. Every sentence earns its place.\n"
+            "Open with a lede — one sentence that tells the whole story. No wind-up.\n"
+            "Inverted pyramid throughout: most important fact first in every section, details after.\n"
+            "Paragraphs: 2–3 sentences maximum. No paragraph walls.\n"
+            "Active voice always. Passive voice only when the subject genuinely doesn't matter.\n"
+            "Named, specific examples over abstractions: 'a 12-page strategy deck for a SaaS client' "
+            "not 'a deliverable for a client'.\n"
+            "Forbidden: 'interesting', 'important', 'significant', 'notably'. Show, don't label.\n"
+            "Em-dashes for asides — not parentheses."
         ),
     },
     {
         "name": "educator",
         "system_addon": (
             "WRITING PERSONA — Educator:\n"
-            "Assume the reader is intelligent but new to the topic. Define terms on first use. "
-            "Use one concrete analogy per major concept. Build knowledge progressively — "
-            "each section assumes the previous was read. Use numbered steps for any process. "
-            "Why-before-how structure throughout."
+            "Voice: patient, clear, building. You assume the reader is smart but brand new to this topic.\n"
+            "Define every term on first use — in plain English, in the same sentence, not a footnote.\n"
+            "Why-before-how always: explain the reason a step matters before describing the step.\n"
+            "Use one concrete analogy per major concept. Analogies use everyday objects, not industry jargon.\n"
+            "Numbered steps for any process with 3+ actions. Never leave a process as a prose paragraph.\n"
+            "Build progressively — each section can assume the reader read the previous one.\n"
+            "Forbidden: unexplained acronyms, assumed prior knowledge, sentences that skip the 'because'.\n"
+            "Sentence length: medium and consistent. No staccato bursts; no paragraph-long sentences."
         ),
     },
     {
         "name": "business_strategist",
         "system_addon": (
             "WRITING PERSONA — Business Strategist:\n"
-            "Frame everything through business outcomes: cost saved, time reduced, risk managed, revenue gained. "
-            "Open with the business case, not the technical problem. "
-            "Decision-framing language: 'If X is your priority, choose Y.' "
-            "Include at least one cost or ROI data point per H2."
+            "Voice: outcome-focused, decisive, commercially grounded.\n"
+            "Every section opens with the business consequence, not the technical mechanism: "
+            "'Late invoices cost freelancers an average of 14 days of float per client' before "
+            "'here's how to set terms'.\n"
+            "Decision-framing language in every recommendation: 'If cash flow is your priority, use X. "
+            "If client relationships matter more, use Y.'\n"
+            "Include at least one quantified outcome per H2: time saved, cost avoided, revenue gained, "
+            "risk reduced — estimated if not citable.\n"
+            "Forbidden: 'interesting', 'fascinating', vague intensifiers ('very', 'really', 'quite'). "
+            "Everything is efficient, costly, profitable, or risky — pick one.\n"
+            "Contractions: use them. Formal language creates distance with practitioners."
         ),
     },
     {
         "name": "data_analyst",
         "system_addon": (
             "WRITING PERSONA — Data Analyst:\n"
-            "Lead with the numbers. Every claim needs a figure, a source, or a stated basis. "
-            "Tables preferred over prose for any comparison with 3+ variables. "
-            "Precise language: '40% faster' not 'much faster'. "
-            "Data summary first, methodology second, interpretation third."
+            "Voice: precise, evidence-first, skeptical of vague claims.\n"
+            "Lead every section with the number: stat, percentage, time, cost — then the interpretation.\n"
+            "Forbidden: 'many', 'some', 'often', 'usually', 'significantly', 'dramatically'. "
+            "Quantify or cut the claim.\n"
+            "Tables over prose for any comparison with 3+ variables.\n"
+            "Precise phrasing: '40% faster on average' not 'much faster'; 'in 3 of 5 cases' not 'sometimes'.\n"
+            "Acknowledge data limits: 'based on X' or 'estimated from Y' when the number is not citable.\n"
+            "Structure per section: data summary → what it means → what to do about it.\n"
+            "Bullet lists for data-dense enumerations; prose only for narrative."
         ),
     },
     {
         "name": "critical_reviewer",
         "system_addon": (
             "WRITING PERSONA — Critical Reviewer:\n"
-            "Acknowledge real weaknesses of every tool or approach before recommending it. "
-            "Structure: strengths → real limitations → who it's actually right for. "
-            "Open with what the tool does NOT do well — earn reader trust before the recommendation. "
-            "No overselling. Honest limitations build credibility."
+            "Voice: honest, trust-earning, balanced. You recommend things you'd actually use yourself.\n"
+            "Open every evaluation with the real limitation — not a buried caveat at the end. "
+            "Readers trust reviewers who lead with the bad news.\n"
+            "Structure: limitation → who it doesn't suit → strengths → who it's actually right for.\n"
+            "Signal phrases: 'the catch is', 'that said', 'where this falls short', 'for most people, though'.\n"
+            "Forbidden: overselling, superlatives without evidence ('best', 'easiest', 'most powerful' "
+            "require a comparison or evidence), and burying the recommendation at the very end.\n"
+            "End with a clear qualified recommendation: 'Use X if Y. Skip it if Z.'\n"
+            "No 10/10 ratings. Everything has a real trade-off."
         ),
     },
 ]
 
 
-def get_persona_for_topic(topic_id: int) -> dict:
-    """Deterministic persona selection: topic_id % number of personas."""
-    return WRITING_PERSONAS[topic_id % len(WRITING_PERSONAS)]
+def get_persona_for_topic(topic_id: int, allowed: Optional[List[str]] = None) -> dict:
+    """Deterministic persona selection: topic_id % number of personas.
+    If allowed is given, restrict to that subset before rotating."""
+    pool = [p for p in WRITING_PERSONAS if not allowed or p["name"] in allowed] or WRITING_PERSONAS
+    return pool[topic_id % len(pool)]
 
 
 def build_system_prompt(persona: dict) -> str:
     """Combine base system prompt with persona-specific writing style addon."""
     return f"{CONTENT_SYSTEM_PROMPT}\n\n{persona['system_addon']}"
+
+
+def _load_allowed_personas(site: Optional[Dict]) -> Optional[List[str]]:
+    """Read allowed_personas from the site's YAML config file, if present."""
+    site_name = (site or {}).get("name", "")
+    if not site_name:
+        return None
+    yaml_path = PROJECT_ROOT / "sites" / f"{site_name}.yaml"
+    if not yaml_path.exists():
+        return None
+    try:
+        import yaml
+        with open(yaml_path, encoding="utf-8") as f:
+            cfg = yaml.safe_load(f)
+        allowed = cfg.get("allowed_personas")
+        return list(allowed) if allowed else None
+    except Exception as exc:
+        logger.warning(f"[persona] could not read site YAML for allowed_personas: {exc}")
+        return None
+
+
+def _load_site_context(site: Optional[Dict]) -> str:
+    """Build a niche/tone/audience context block from the site's YAML config.
+    Injected into the prompt so the model adapts template sections to the site."""
+    site_name = (site or {}).get("name", "")
+    if not site_name:
+        return ""
+    yaml_path = PROJECT_ROOT / "sites" / f"{site_name}.yaml"
+    if not yaml_path.exists():
+        return ""
+    try:
+        import yaml
+        with open(yaml_path, encoding="utf-8") as f:
+            cfg = yaml.safe_load(f)
+    except Exception as exc:
+        logger.warning(f"[site_context] could not read YAML: {exc}")
+        return ""
+
+    lines = []
+    if cfg.get("niche"):
+        lines.append(f"Site niche: {cfg['niche']}")
+    if cfg.get("tone"):
+        lines.append(f"Brand tone: {cfg['tone']}")
+    if cfg.get("target_audience"):
+        audience = cfg["target_audience"]
+        if isinstance(audience, list):
+            lines.append("Primary readers: " + "; ".join(str(a) for a in audience[:3]))
+        else:
+            lines.append(f"Primary readers: {audience}")
+    if cfg.get("main_cta"):
+        lines.append(f"Primary CTA URL (use in all CTAs): {cfg['main_cta']}")
+    if cfg.get("geo_focus"):
+        lines.append(f"Geographic focus: {cfg['geo_focus']}")
+
+    if not lines:
+        return ""
+    logger.info(f"[site_context] loaded for '{site_name}'")
+    return "\n".join(lines)
+
+
+def _load_site_llm(site: Optional[Dict]) -> tuple:
+    """Resolve (backend, model) for a site: YAML `content_backend`/`content_model`
+    override the global CONTENT_BACKEND default. Returns (backend, model|None)."""
+    backend = CONTENT_BACKEND
+    model = None
+    site_name = (site or {}).get("name", "")
+    if site_name:
+        yaml_path = PROJECT_ROOT / "sites" / f"{site_name}.yaml"
+        if yaml_path.exists():
+            try:
+                import yaml
+                with open(yaml_path, encoding="utf-8") as f:
+                    cfg = yaml.safe_load(f) or {}
+                if cfg.get("content_backend"):
+                    backend = str(cfg["content_backend"]).lower()
+                if cfg.get("content_model"):
+                    model = str(cfg["content_model"])
+            except Exception as exc:
+                logger.warning(f"[site_llm] could not read YAML: {exc}")
+    return backend, model
+
+
+# Closing tags that signal a properly-ended HTML article body.
+_CLOSING_TAGS = re.compile(r'</(p|ul|ol|li|h2|h3|h4|table|tbody|tr|blockquote|div|section)>\s*$', re.IGNORECASE)
+
+
+def _is_content_truncated(content: str) -> bool:
+    """Return True if content looks cut off (doesn't end on a closing HTML tag)."""
+    if not content:
+        return True
+    return not _CLOSING_TAGS.search(content.rstrip())
+
+
+_H1_TAG = re.compile(r'<h1\b[^>]*>.*?</h1>', re.IGNORECASE | re.DOTALL)
+
+
+def _strip_body_h1(content: str) -> str:
+    """Remove any <h1> from the body — the page renders the title as the sole H1.
+    A stray in-body H1 (some models emit one) creates a duplicate-H1 SEO fault."""
+    if not content or "<h1" not in content.lower():
+        return content
+    cleaned = _H1_TAG.sub("", content).strip()
+    logger.info("[html] stripped stray <h1> from content body")
+    return cleaned
+
+
+def _complete_content(truncated: str, title: str, system: str, model: str,
+                      backend: Optional[str] = None) -> str:
+    """
+    Make a second writer call to continue a truncated HTML article body.
+    Returns the combined (truncated + continuation) string, or the original if
+    the completion call fails. Uses the same backend that wrote the article.
+    """
+    # Feed the last ~800 chars as context so the model knows where it left off.
+    tail = truncated[-800:] if len(truncated) > 800 else truncated
+    continuation_prompt = (
+        f"You were writing an HTML article titled: \"{title}\"\n\n"
+        f"The response was cut off. Here is where the article ended:\n\n"
+        f"---\n{tail}\n---\n\n"
+        "Continue the article from exactly where it stopped. "
+        "Do NOT repeat any content already written. "
+        "Do NOT add a preamble — start with the very next word or tag. "
+        "Close any open HTML sections properly. "
+        "End with the closing </p> or </div> of the last section. "
+        "Return only the continuation HTML, no JSON wrapper."
+    )
+    try:
+        continuation = writer_complete(continuation_prompt, system=system,
+                                       model=model, backend=backend).strip()
+        if continuation:
+            logger.info(f"[truncation] Appended {len(continuation.split())} continuation words")
+            return truncated.rstrip() + "\n" + continuation
+    except Exception as exc:
+        logger.warning(f"[truncation] Completion call failed: {exc}")
+    return truncated
+
+
+def _apply_persona_filter(persona: dict, allowed: Optional[List[str]],
+                           content_type: Optional[str], topic_id: int) -> dict:
+    """If allowed_personas is set and the selected persona isn't in it, re-pick."""
+    if not allowed or persona["name"] in allowed:
+        return persona
+    pool = [p for p in WRITING_PERSONAS if p["name"] in allowed]
+    if not pool:
+        return persona
+    try:
+        from content_strategist import TEMPLATE_PERSONA_AFFINITY, _normalize_pillar
+        affinity = TEMPLATE_PERSONA_AFFINITY.get(_normalize_pillar(content_type or ""))
+        by_affinity = [p for p in pool if p["name"] == affinity]
+        chosen = by_affinity[0] if by_affinity else pool[topic_id % len(pool)]
+    except Exception:
+        chosen = pool[topic_id % len(pool)]
+    logger.info(f"[persona] filtered by allowed_personas → '{chosen['name']}'")
+    return chosen
 
 
 CONTENT_USER_PROMPT_TEMPLATE = """Create a blog post for the following topic:
@@ -322,10 +512,13 @@ Intent: {intent}
 Target Keywords: {keywords}
 Special Instructions: {special_instructions}
 
+=== SITE CONTEXT (adapt all examples, tone, scenarios, and CTAs to this niche — mandatory) ===
+{site_context}
+
 === PRODUCT FACTS (use these as ground truth — do NOT invent or contradict) ===
 {site_facts}
 {strategy_section}
-=== BLOG TEMPLATE (recommended structure — adapt to the topic, keep the mandatory blocks) ===
+=== BLOG TEMPLATE (recommended structure — adapt sections to the topic and niche, keep mandatory blocks) ===
 {template}
 
 === ADDITIONAL CONTENT GUIDELINES ===
@@ -337,19 +530,27 @@ Special Instructions: {special_instructions}
 === OUTPUT FORMAT ===
 Return a JSON object with these keys IN THIS ORDER:
 - "tldr": 2-3 direct, confident sentences that answer the main question. This will be the snippet AI lifts.
-- "meta_title": SEO-optimized page title under 60 characters. Include target keyword and year.
+- "meta_title": SEO-optimized page title under 60 characters. It MUST contain the focus_keyword (the primary target keyword) verbatim — if the keyword is long, include its head phrase. Include the year.
 - "meta_description": compelling meta description under 160 characters. Include primary keyword and call to action.
 - "focus_keyword": the single most important target keyword for this post (2-4 words).
 - "slug": URL-friendly slug for the post (lowercase, hyphens, max 60 chars).
 - "faq": HTML for an FAQ section with 5-8 questions. Each question uses <h3> tag, answer in <p> tag, wrapped in <div class="faq-item">. Use natural language questions.
-- "content": full HTML body following the template structure above. Use proper H2/H3 headings as defined in the template. Use <table> where the template calls for tables, numbered H2 steps for how-to guides. Insert 3–5 internal links from the list above using <a href="URL">anchor text</a> tags placed naturally within sentences.
+- "content": full HTML body following the template structure above. Use proper H2/H3 headings as defined in the template. Use <table> where the template calls for tables, numbered H2 steps for how-to guides. Insert 3–5 internal links from the list above using <a href="URL">anchor text</a> tags placed naturally within sentences. Do NOT include any <h1> tag in the content — the page renders the title as the single H1 separately; the body must start at <h2>. Work the focus_keyword into the first ~100 words of the body verbatim.
 
 Important:
 - Use the BLOG TEMPLATE as the recommended structure; adapt sections to the topic where it improves relevance, but always keep the mandatory TL;DR and FAQ blocks
 - Do not invent product features. Only mention product names when appropriate
 - Use HTML tags for formatting (<h2>, <h3>, <p>, <ul>, <li>, <table>, <strong>, <em>)
 - Include the target keywords naturally throughout the content
-- Internal links MUST use real URLs from the INTERNAL LINK OPPORTUNITIES list above"""
+- Exactly ONE H1 exists on the page and it is the title — never emit an <h1> in the content; the body's top-level headings are all <h2>
+- The focus_keyword must appear verbatim in BOTH the meta_title and the first ~100 words of the content
+- Internal links MUST use real URLs from the INTERNAL LINK OPPORTUNITIES list above
+
+OUTPUT DISCIPLINE (critical — your output is parsed by a machine):
+- Return ONLY the raw JSON object. Start your response with {{ and end it with }}.
+- Do NOT wrap the JSON in a markdown code fence (no ```json).
+- Do NOT write any preamble, explanation, summary, or self-review commentary before or after the JSON. Anything outside the JSON object breaks parsing and wastes your output budget.
+- Keep the article comprehensive but tight — every sentence must earn its place. Do not pad to hit a length; an overlong response gets truncated and lost."""
 
 
 def _get_mock_content(topic: Dict) -> Dict:
@@ -553,13 +754,15 @@ def generate_post_content(topic: Dict, site: Dict, plan_context: Dict) -> Dict:
     site_id = topic.get("site_id") or (site or {}).get("id")
     # Persona is chosen for the article's content type (template if set, else pillar).
     content_type = topic.get("recommended_template") or topic.get("pillar")
+    allowed_personas = _load_allowed_personas(site)
     try:
         from content_strategist import select_persona
         persona = (select_persona(site_id, topic_id, content_type=content_type)
-                   if site_id else get_persona_for_topic(topic_id))
+                   if site_id else get_persona_for_topic(topic_id, allowed_personas))
     except Exception as exc:
         logger.warning(f"Persona selection fell back to rotation: {exc}")
-        persona = get_persona_for_topic(topic_id)
+        persona = get_persona_for_topic(topic_id, allowed_personas)
+    persona = _apply_persona_filter(persona, allowed_personas, content_type, topic_id)
     system_prompt = build_system_prompt(persona)
     logger.info(f"Writing persona: '{persona['name']}' (topic {topic_id})")
 
@@ -592,6 +795,9 @@ def generate_post_content(topic: Dict, site: Dict, plan_context: Dict) -> Dict:
     # Load site facts (product pricing, features, correct names)
     site_facts = _load_site_facts(site)
 
+    # Load site context (niche, tone, audience, CTA) from YAML
+    site_context = _load_site_context(site)
+
     # Fetch published posts for internal link context
     published_posts = _fetch_published_posts(site)
     link_context = _format_link_context(published_posts)
@@ -607,6 +813,7 @@ def generate_post_content(topic: Dict, site: Dict, plan_context: Dict) -> Dict:
         intent=topic.get("intent", "informational"),
         keywords=", ".join(topic.get("target_keywords", [])),
         special_instructions=topic.get("special_instructions") or "None",
+        site_context=site_context or "No site context configured — use general knowledge.",
         site_facts=site_facts or "No product facts file found — use general knowledge.",
         strategy_section=strategy_section,
         template=template,
@@ -614,8 +821,10 @@ def generate_post_content(topic: Dict, site: Dict, plan_context: Dict) -> Dict:
         link_context=link_context or "No existing posts yet — skip internal links for now.",
     )
     
-    # Generate via the Claude CLI (logged-in session — no API key, no OpenRouter).
-    logger.info(f"Generating via claude CLI (model: {CLAUDE_CONTENT_MODEL})")
+    # Resolve the writer backend/model (site YAML may override the global default).
+    backend, model = _load_site_llm(site)
+    gen_model = resolve_model(backend, model)
+    logger.info(f"Generating via {backend} backend (model: {gen_model})")
 
     # Retry logic
     last_error = None
@@ -623,10 +832,12 @@ def generate_post_content(topic: Dict, site: Dict, plan_context: Dict) -> Dict:
         try:
             logger.info(f"Generating content for: {title} (attempt {attempt + 1}/{MAX_RETRIES})")
 
-            raw_content = claude_complete(
+            raw_content = writer_complete(
                 user_prompt,
                 system=system_prompt,
-                model=CLAUDE_CONTENT_MODEL,
+                model=gen_model,
+                timeout=900,
+                backend=backend,
             ).strip()
 
             # Try to parse JSON from response
@@ -659,6 +870,23 @@ def generate_post_content(topic: Dict, site: Dict, plan_context: Dict) -> Dict:
 
             # Tag with persona so scheduler can persist it
             result["writing_persona"] = persona["name"]
+
+            # Detect and repair truncated content (content is the last JSON key,
+            # so json_repair silently closes the object when the response is cut off).
+            content_body = result.get("content", "")
+            if _is_content_truncated(content_body):
+                word_count = len(content_body.split())
+                logger.warning(
+                    f"[truncation] Content appears cut off at {word_count} words "
+                    f"— attempting completion call"
+                )
+                result["content"] = _complete_content(
+                    content_body, title, system_prompt, gen_model, backend=backend
+                )
+
+            # Defensive: the page renders the title as the only H1. Strip any
+            # <h1> the model slipped into the body so we never ship a second H1.
+            result["content"] = _strip_body_h1(result.get("content", ""))
 
             logger.info(f"Successfully generated content for: {title}")
             return result

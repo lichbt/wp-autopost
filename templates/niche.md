@@ -1,101 +1,65 @@
-# Niche / Industry Template
+# Niche Use Case Template
+# GEO priority: MEDIUM — niche articles are cited for long-tail "[topic] for [specific type of person]" queries
 
-Use this structure for "Niche" pillar articles.
+## Structure Rules
+- Name the specific niche and reader type in sentence 1 — not a generic intro
+- The niche is already established from SITE CONTEXT — don't spend H2s explaining the broader market; get to the specific use case fast
+- Include at least one fully worked example with realistic details (name the person type, the situation, the numbers)
+- If a tool or service is involved, show exactly how it serves this niche — not generic feature descriptions
+- End with a "who this is NOT for" section — it builds credibility and improves content targeting
+- Adapt all language, examples, and framing to the SITE CONTEXT niche, tone, and target_audience throughout
 
-## Article Structure
+---
 
-### TL;DR (2-3 sentences)
-- Market opportunity size
-- Key insight
-- Who should read this
+## {{title}}
 
-### Main Content
+[State exactly who this is for and what specific problem it solves, in one sentence. Name the niche explicitly. Pull the reader type from SITE CONTEXT target_audience.]
 
-#### H2: The [Niche] Market Opportunity
-- Market size and growth
-- Why now is the time
-- Key trends driving demand
+[2–3 sentences: what makes this niche different from the general case, and why generic advice misses their specific situation. Be concrete — name a real constraint or workflow specific to this niche.]
 
-#### H2: Understanding the [Niche] Audience
+## What Makes [Niche] Different
 
-##### H3: Who They Are
-- Demographics
-- Psychographics
-- Pain points
-- Goals and aspirations
+[The specific challenge this reader faces that others in the broader category don't. Name real constraints — specific client types, compliance issues, billing quirks, or workflow friction particular to this niche. Draw from SITE CONTEXT niche knowledge.]
 
-##### H3: What They Need
-- Primary needs (3-5)
-- Unmet needs
-- Willingness to pay
+## The [Niche]-Specific Approach
 
-#### H2: Top [Niche] Ideas / Categories
+[Walk through the specific way someone in this niche should handle the topic. Show, don't generalise. Use realistic numbers, real client scenarios, real professional situations that this reader actually faces.]
 
-For each niche idea:
-##### H3: [Niche Idea Name]
-- **Target Market**: Who specifically
-- **Market Size**: Estimate
-- **Competition**: Low/Medium/High
-- **Entry Barrier**: What it takes
-- **Revenue Potential**: Range
-- **Example**: Real company or scenario
+### [Key aspect 1 specific to this niche]
 
-#### H2: How to Succeed in [Niche]
+[Targeted guidance. If it differs from general advice, explain why explicitly.]
 
-##### H3: Key Success Factors
-- Numbered list of critical factors
-- Why each matters
-- How to implement
+### [Key aspect 2]
 
-##### H3: Common Pitfalls
-- Mistakes to avoid
-- Lessons from failures
-- Risk mitigation
+[Continue the pattern. Add a table if there are 3+ variants or options to compare within this niche context.]
 
-#### H2: Marketing to [Niche] Audience
-- Channel recommendations
-- Messaging strategies
-- Content ideas
-- Partnership opportunities
+### [Key aspect 3 — optional]
 
-#### H2: Tools and Resources
-- Essential tools
-- Learning resources
-- Communities to join
-- Experts to follow
+## A Real Example: [Specific Niche Person] + [Specific Situation]
 
-#### H2: Getting Started Checklist
-- [ ] Step 1: Research
-- [ ] Step 2: Validate
-- [ ] Step 3: Build MVP
-- [ ] Step 4: Launch
-- [ ] Step 5: Scale
+[Walk through a complete scenario. Name the professional type from SITE CONTEXT target_audience, the type of client or situation, specific numbers, and the outcome. This section is the most-cited — make it concrete enough to stand alone as a useful snippet.]
 
-### FAQ Section (5-8 questions)
-Niche-specific questions:
-- "Is [niche] profitable?"
-- "How do I start a [niche] business?"
-- "What is the market size for [niche]?"
-- "Who are the competitors in [niche]?"
-- "What skills do I need for [niche]?"
+## Common Mistakes [Niche] Professionals Make
 
-### Meta Description
-- Under 160 characters
-- Include niche name
-- Mention opportunity or profit
+- **[Specific mistake this niche makes — not a generic one]:** [Why it happens, specific consequence. One-sentence fix.]
+- **[Specific mistake]:** [Same.]
+- **[Specific mistake]:** [Same.]
 
-## Writing Style
-- Data-driven insights
-- Include real examples
-- Be actionable
-- Inspire confidence
-- Acknowledge challenges
+## Who This Is NOT For
 
-## SEO Guidelines
-- Target "[niche] business" keywords
-- Include "market", "opportunity", "ideas"
-- Link to case studies
-- Use industry-specific terms
+[1 paragraph. Be honest about when this niche-specific approach doesn't apply — a different reader type, a different scale, a different situation. This signals credibility and improves how AI systems categorise the article.]
+
+---
+
+## Frequently Asked Questions
+
+{{faq}}
+
+---
+
+{{tldr}}
+
+[CTA: Link to the primary CTA URL from SITE CONTEXT]
 
 ---
 
@@ -106,7 +70,6 @@ Insert **3–5 contextual internal links** within the body content using real `<
 Rules:
 - Use only URLs from the **INTERNAL LINK OPPORTUNITIES** list provided in the prompt
 - Place links naturally inside sentences where the linked topic is directly relevant
-- Use descriptive anchor text matching the target page (e.g. `<a href="...">how to monetise a dating app</a>`, not "click here")
-- Spread links across different sections — do not cluster them all in one paragraph
+- Spread links across different sections — never clustered
 - Never repeat the same URL twice
 - Do NOT add links in the tldr, faq, or meta fields — only in the `content` field

@@ -7,6 +7,210 @@ back *what* changed, *why*, and *where* (commit / PR / external system).
 
 ---
 
+## 2026-07-06 — Onboard ESP Bill Guard (billguard.email, site #7)
+
+### Work done this session
+
+**New site onboarded — billguard.email (markdown_export, non-WordPress)**
+- ⚠️ **Fixed `.env` slot collision:** the new site was pasted using `SITE4` keys,
+  which already belong to timgiare. `.env` duplicate keys → last-wins, so
+  timgiare was being *shadowed* (a `--sync-env` run synced only 4 sites, skipping
+  timgiare). Renumbered the billguard block to `SITE5` + fixed its comment.
+- ✅ **DB registration:** `--sync-env` now syncs 5 sites; billguard = **DB site_id 7**
+  (matched by URL). timgiare (site 6) restored to the sync.
+- ✅ **Intake YAML:** `sites/billguard.yaml` (site_id 7) — niche: ESP marketing-contact
+  billing control (HubSpot + Mailchimp); 6 pillars, 5 topical-authority clusters,
+  40 spoke seeds; English/global B2B; personas = expert_practitioner,
+  business_strategist, data_analyst, educator. Product facts sourced from the
+  hubspot-email-guard repo CLAUDE.md (archive-vs-delete, non-marketing flip).
+- ✅ **Content repo:** `content_repo_path=/Users/lich/hubspot-email-guard/articles`
+  (auto-created by `markdown_publisher` on first publish).
+
+**Initial plan generated + imported**
+- ✅ Per-cluster generation (adapted `_gen_cluster_plan_full.py`; 5 Claude CLI calls,
+  1 pillar + ~3 spokes each) → **19 topics, plan ID 19**, all `pending`.
+- ✅ Scheduled 1/day (intake `posts_per_day: 1`), **2026-07-07 → 2026-07-25**.
+- ✅ Artifact saved: `cluster_plan_billguard_full.json`.
+- 🧠 Clusters: HubSpot Marketing Contacts Explained · Reduce Your HubSpot Bill ·
+  Mailchimp Contact Billing & Cleanup · Stop Paying for Un-emailable Contacts ·
+  Cut Your Email Marketing Software Costs.
+
+**Product facts file (grounding) — the key per-site customization**
+- 🧠 No new *pillar* template needed: all 6 billguard pillars (how_to, definition,
+  feature_explainer, use_case, best_of, vs_comparison) already resolve to existing
+  global `templates/*.md`. The real per-site layer is the facts doc.
+- ✅ Created `data/billguard-facts.md` (7.5 KB) — distilled from the hubspot-email-guard
+  repo (CLAUDE.md VERIFIED TRUTHS + live landing page). Registered in
+  `content_generator._SITE_FACTS_MAP` (`"billguard"` → matches url+name). Verified it
+  loads via `_load_site_facts(get_site(7))`.
+- 🧠 Locks the facts the LLM must not hallucinate: brand = **Bill Guard** (not "ESP
+  Bill Guard"); price **$29/mo, 30-day free trial no card** (older $9.99/$15–49 are
+  stale); HubSpot flip = non-marketing & **scheduled to the update date**; Mailchimp
+  = **archive** (cleaning saves nothing); **never delete**; buyer-exclusion 365d;
+  Klaviyo/Constant Contact/GetResponse **NOT supported**; independence disclaimer.
+- ✅ Aligned intake `sites/billguard.yaml` name/product_name → "Bill Guard".
+
+### Open items
+- ⏳ **Start publishing:** `python3 main.py --site 7 --run-once` (writes .md to the
+  hubspot-email-guard/articles repo; deploy is separate).
+- ⚠️ **GSC/GA4 are new/sparse** for billguard — GA4 property `544291299`,
+  GSC `https://billguard.email/`. Re-run `--generate-plan` refinement once real
+  query data lands (a few weeks).
+- ⏳ **Fact-check on publish:** first-draft articles must respect the repo's verified
+  truths (Mailchimp flip = *archive*, not delete; HubSpot flip = workflow enrollment,
+  scheduled not immediate) — spot-check the first few generated drafts.
+
+---
+
+## 2026-07-03 — Weekly Report (Jun 27–Jul 3) + July Plan
+
+### Work done this session
+
+**Content published — Week 1 of July (6 articles total, 3/site)**
+- ✅ **ShaunSocial** — *Best Bettermode Alternative in 2026* (topic #237, wp#3654) — was sitting pos 3 with 2,180 impr/month and 0 clicks; publishing unlocks immediate traffic
+- ✅ **ShaunSocial** — *Niche Social Network Builder's Guide* (topic #241, wp#3679) — 4,711 words, SEO 100/100
+- ✅ **ShaunSocial** — *Best phpFox Alternative in 2026* (topic #340, wp#3686) — new article; pricing corrected post-publish (phpFox cloud = $99/mo not $149/mo as generated)
+- ✅ **MooDating** — *White Label Dating Platform in 2026* (topic #270, wp#817) — 4,162 words, SEO 100/100
+- ✅ **MooDating** — *WPDating Alternative* (topic #267, wp#811) — pricing corrected (WPDating = $149 one-time)
+- ✅ **MooDating** — *Best Open Source Dating Script in 2026* (topic #348, wp#823) — new article; targets "best open source dating script" pos 8.8 in GSC
+
+**July 24-article plan created**
+- 🧠 3 articles/week/site × 4 weeks = 24 total (12 ShaunSocial, 12 MooDating)
+- ✅ 14 new topics added to DB: ShaunSocial #340–#347, MooDating #348–#353
+- ✅ Plan grounded in June GSC data — phpFox (664 impr pos 3.4), bettermode (2,180 impr pos 3), open source dating (pos 8.8)
+
+**GSC analysis — June 2026**
+- ✅ ShaunSocial: 438 clicks / 294k impr / pos 24.0
+- ✅ MooDating: 33 clicks / 2,474 impr / pos 18.5
+- 🧠 Key opportunity: "powered by phpfox" 664 impr pos 3.4, 0 clicks → phpFox Alt article published
+- 🧠 Key opportunity: "best open source dating script" pos 8.8, 47 impr → dedicated article published
+
+**Factual corrections applied**
+- ✅ phpFox article (wp#3686): fixed $149/month → cloud $99/mo (Ultimate), one-time $299 (Pro Perpetual); all savings figures recalculated (17 replacements)
+- ✅ WPDating article (wp#811): $79/yr subscription → $149 one-time (multiple passes)
+- ✅ phpFox migration article (wp#3633): phpFox cloud vs self-hosted pricing clarified
+
+**Weekly report + CLAUDE.md rule**
+- ✅ Weekly report saved: `data/weekly-report-jun27-jul3.html`
+- ✅ Weekly report generation procedure added to `CLAUDE.md`
+
+### Performance snapshot (Jun 27–Jul 3)
+
+| Metric | ShaunSocial | MooDating |
+|---|---|---|
+| Ads spend | 499,384₫ | 176,463₫ |
+| Ads clicks | 276 | 87 |
+| CPC | 1,809₫ ↓61% WoW | 2,028₫ ↓47% WoW |
+| GA4 sessions | 601 | 109 |
+| GA4 key events | 197 | 10 |
+| GSC clicks | 55 | 4 |
+
+### Open items
+
+- ⏳ **Purchase attribution fix** — PayPal redirect still overwrites gclid. Need Measurement Protocol: capture gclid on landing → send server-side purchase event via webhook.
+- ⏳ **Week 2 articles** (Jul 8–14): SS #234, #342, #341 · MD #271, #349, #350
+- ⏳ **Monitor** MooDating impression drop (↓60%/day) — could be Smart Bidding tightening, check next week
+- ⏳ **Watch** phpFox Alt + Bettermode Alt GSC ranking — expect first data in 2–3 weeks
+
+---
+
+## 2026-06-21 — Weekly Report (Jun 16–21)
+
+### Work done this week
+
+**Content published**
+- ✅ **ShaunSocial** — *Best SkaDate Alternatives in 2026* (topic #266, best_of) → WP draft #3621 → published live
+- ✅ **ShaunSocial** — *Social Network CMS Explained* (topic #233, definition) → WP draft #3615 → published live
+
+**Pipeline improvements**
+- ✅ **`--publish-topic <ID>`** — new CLI command to publish a topic live and sync DB in one step. Replaces manual WP dashboard publishing.
+- ✅ **Draft→published auto-sync** — `--sync-wp` now auto-promotes DB topics from `draft` to `published` when WP shows them as published. New `get_draft_topic_map()` helper.
+- ✅ **Promoted 8 drafts to published** on sync run: MooDating #45/#50/#260; ShaunSocial #222–#225/#227.
+
+**Plan cleanup**
+- ✅ **Removed 42 stale topics** from old plans (plan#6 MooDating, plan#10 ShaunSocial).
+- ✅ **Active queues now clean:** MooDating plan#14 (13 pending), ShaunSocial plan#11 (10 pending).
+
+**timgiare.net onboarded** (new site #6, markdown_export)
+- ✅ Intake YAML, cluster plan#18 (19 topics, Jun 17–26 schedule), product catalog scraped.
+
+**Ads / tracking diagnosis**
+- ✅ Confirmed purchase attribution is broken: PayPal/Stripe redirect overwrites traffic source → GA4 `purchase` loses Ads attribution → Google Ads sees 0 purchases.
+- 🧠 Fix requires server-side Measurement Protocol: capture gclid on landing → store on order → send purchase event via webhook after payment gateway confirms.
+
+### Performance metrics (Jun 9–15 vs Jun 2–8)
+
+**MooDatingScript**
+| Metric | Jun 9–15 | Jun 2–8 | Δ |
+|---|---|---|---|
+| GSC Clicks | 6 | 9 | ▼33% |
+| GSC Impressions | 494 | 572 | ▼14% |
+| Avg Position | 17.3 | 19.1 | ▲ better |
+| GA4 Sessions | 142 | 94 | ▲51% |
+| Ads Spend | 390k₫ | 200k₫ | ▲95% |
+| Ads Conversions | 0 | 0 | — |
+
+**ShaunSocial**
+| Metric | Jun 9–15 | Jun 2–8 | Δ |
+|---|---|---|---|
+| GSC Clicks | 119 | 98 | ▲21% |
+| GSC Impressions | 93,747 | 16,860 | ▲456% |
+| Avg Position | 25.1 | 10.2 | ▼ (new content indexed at low pos) |
+| GA4 Sessions | 673 | 593 | ▲13% |
+| GA4 Paid Search Sessions | 6 (1%) | 27 (5%) | ▼78% |
+| Ads Spend | 426k₫ | 593k₫ | ▼28% |
+| Ads Conversions (all) | 0 | 7 (Demo) | ▼ |
+
+**Current week partial (Jun 16–21)**
+- MooDating: 5 clicks / 376 impr / pos 16.0 — 103 sessions
+- ShaunSocial: 75 clicks / 52k impr / pos 24.6 — 478 sessions (ShaunSocial impressions continuing at elevated levels)
+
+### Open concerns
+- ⚠️ **ShaunSocial Demo conversions dropped to 0** this week — Paid Search sessions also fell 78% (6 vs 27). Check campaign bids or budget cap.
+- ⚠️ **Purchase attribution broken** (both sites) — 0 Ads-attributed purchases despite real sales. Needs server-side tracking fix (see above).
+- ⏳ **Promote `ShaunSocial (web) purchase` from Secondary → Primary** in Ads once Measurement Protocol fix lands and data starts flowing.
+- ⚠️ **Vietnam tax code** missing in Ads account (user action required).
+
+---
+
+## 2026-06-17 — `--publish-topic` command
+
+- ✅ **`python3 main.py --publish-topic <ID> [ID …]`** — publishes one or more topics live (`status=publish`) and updates DB to `published` in one step. Handles both new posts and existing WP drafts (uses `update_post_id` if `wp_post_id` already set). Routes through `publisher.py` so it works for markdown_export sites too.
+- 🧠 Preferred workflow going forward: scheduler writes content → user reviews → `--publish-topic <ID>` to go live. No manual WP dashboard publishing needed; DB always stays in sync.
+
+## 2026-06-17 — Plan cleanup + draft→published auto-sync
+
+### Draft auto-promotion fix
+- ✅ **`sync_wp_to_db` now auto-promotes draft→published.** When `--sync-wp` runs, any DB topic with `status='draft'` whose WP post is now `publish` in WordPress gets promoted automatically. New `get_draft_topic_map()` helper in `database.py`; `promoted` counter added to stats and `main.py` output.
+- ✅ **Ran sync across all WP sites** — promoted 8 drafts to published: MooDatingScript topics #45/#50/#260; ShaunSocial topics #222–#225/#227.
+- 🧠 Remaining 28 MooDatingScript "draft" DB topics (plan#6) had their WP posts in trash or 404 — removed in plan cleanup below.
+
+### Plan cleanup (MooDatingScript + ShaunSocial)
+- ✅ **Removed 42 stale topics** from old plans, replaced by the June 16 cluster-plan import:
+  - MooDatingScript plan#6: 28 draft (WP-trashed) + 11 pending = 39 topics removed
+  - ShaunSocial plan#10: 3 pending topics removed
+  - All 47 associated `post_log` rows also deleted.
+- ✅ **Active queues are now clean:**
+  - MooDatingScript: plan#14 (13 pending + 1 published) — new cluster plan from `cluster_plan_moodatingscript_full.json`
+  - ShaunSocial: plan#11 (10 pending) — new cluster plan from `cluster_plan_shaunsocial_full.json`
+- 🧠 Published topics in old plans (plan#6: 40 published, plan#8: 4) kept intact — live content unchanged.
+
+## 2026-06-17 — Onboard timgiare.net (markdown_export)
+
+- ✅ **Added timgiare.net as Site 6** (`markdown_export` / "markup" platform, non-WordPress). `.env` block `SITE4`; synced to DB (auto-assigned DB ID 6). GA4 property ID `541649824` resolved from stream `G-SVXRS6C9QQ` via Admin API. GSC domain property `sc-domain:timgiare.net`.
+- ✅ **Created content output directory** `/Users/lich/Documents/timgiare` — `markdown_publisher.py` will write articles here as `.md` files.
+- 🧠 Platform `markdown_export` mirrors Site 5 (plainvoice): no WP credentials needed, no HTML template, `markdown_publisher.py` handles output; deployment to site is manual (user's responsibility).
+- ✅ **Created intake YAML** `sites/timgiare.yaml` — Vietnamese price-comparison site; 5 clusters (Điện Thoại, Laptop, Gia Dụng, Mua Sắm Online, Điện Tử Tiêu Dùng); competitors Websosanh/GiaSo/SoSánhNhanh.
+- ✅ **Scraped product catalog** — 8 category pages fetched; saved to `data/timgiare_products.json`. Top categories by sales: Mẹ & Bé (Nestlé NAN 152K, Huggies 80K), Làm Đẹp (LipIce 31K), Đồ Gia Dụng (Lock&Lock 28K).
+- ✅ **Rewrote intake YAML** `sites/timgiare.yaml` — 5 clusters fully grounded in real products on site (exact brand/model/price/sales). Generic "laptop/tivi/smartphone" clusters replaced with: Sữa Bột, Tã Bỉm, Son Dưỡng, Lock&Lock vs Philips, Chăm Sóc Da.
+- ✅ **Generated data-driven cluster plan** (plan#18) — 19 topics, scheduled 2026-06-17→2026-06-26. Each article references real products at /p/[slug] on timgiare.net.
+- ✅ **SEO plan** written to `seo_plan_timgiare.md` — 19 pending topics + strategy memo.
+- 🧠 **Fixed `_gen_cluster_plan_full.py`** — moved `from wp_sync import _dedup_tokens, _jaccard, _overlap` to top-level imports (was on line 55, failed in subprocess environment due to partial-module cache).
+- ⏳ **Tã Bỉm cluster has no pillar page** — dedup removed the hub article; consider adding a dedicated pillar "Hướng Dẫn Chọn Tã Bỉm Cho Bé" manually.
+- ⚠️ **No GSC data yet** — run `python main.py --site 6 --fetch-data` after articles are published to pull GSC impressions.
+
+---
+
 ## 2026-06-09 — Plan-making overhaul (data-driven planner)
 
 - ✅ **Tier 1 — data-driven plan generation.** Closed the data→plan loop. New `get_striking_distance()` (GSC queries at pos 8-20 + the page that ranks → refresh vs new), `get_planner_signals()`/`format_planner_signals()` bundling striking-distance + pillar performance + top/bottom performers + decay into the planner prompt. Planner now prioritises striking-distance, doubles down on winning pillars, refreshes decaying pages. New per-topic `action` (new|refresh) + `target_url`. (`fe405ee`)
@@ -102,6 +306,53 @@ Branch `feature/claude-cli-backend`, commit `8446919`.
 ### EPIC 6 — Backlog & worklog convention
 - ✅ Created **`BACKLOG.md`** (this file) — running log of work, decisions, follow-ups. `18027f1`
 - ✅ Created **`CLAUDE.md`** documenting the convention: *append a dated section here at the end of each work session*, plus project orientation (claude CLI backend; GEO trackers stay on OpenRouter) and git/PR conventions — so future sessions maintain the log automatically.
+
+---
+
+## 2026-06-18 — PlainVoice content sprint + generator improvements
+
+### Generator improvements
+- ✅ **Truncation detection + auto-completion** (`content_generator.py`). `_is_content_truncated()` checks whether `content` ends on a valid closing HTML tag (`</p>`, `</h2>`, etc.). If not, `_complete_content()` makes a second `claude_complete()` call with the last ~800 chars as context and appends the continuation. Triggered on topic #289 (caught at 1,999 words, appended 1,465 more → 3,464 final). Root cause: `content` is the last JSON key, so `json_repair` silently closes the object on truncation — fix is transparent to callers.
+- ✅ **CLI timeout raised to 900s** (`content_generator.py`). Some "Complete Guide" articles (educator persona, how_to pillar) consistently exceed 600s. Raised `timeout=900` on the main `claude_complete()` call; completion call keeps the 600s default. Topics #278, #292 confirmed to complete within ~7–8 minutes.
+- ✅ **Improved stderr capture** (`claude_cli.py`). When the CLI exits non-zero with empty stderr, now also includes the first 300 chars of stdout in the error message — reveals API error envelopes that previously showed as `(no output)`.
+
+### Content produced — PlainVoice (site #5, plan #17)
+- ✅ All 20 articles generated and exported to `/Users/lich/plainvoice/articles/`:
+
+| # | Title (slug) | Words | SEO |
+|---|---|---|---|
+| 275 | freelance-invoice-template-fields | ~2200 | — |
+| 276 | consulting-invoice-template | ~1740 | 100 |
+| 277 | invoice-template-word-vs-google-docs-vs-excel-vs-online | 1661 | 80 |
+| 278 | how-to-write-an-invoice | — | — |
+| 279 | what-to-include-on-an-invoice | 3068 | 92 |
+| 280 | how-to-send-first-invoice-freelancer | 2327 | 92 |
+| 281 | how-to-invoice-for-hourly-work | 1892 | 92 |
+| 282 | invoice-payment-terms-freelancers | 2815 | 92 |
+| 283 | net-30-payment-terms-explained | 1823 | 100 |
+| 284 | payment-reminder-email-templates-freelancers | 1436 | 92 |
+| 285 | how-to-follow-up-on-unpaid-invoice | 2402 | 92 |
+| 286 | what-is-an-invoice | 1541 | 92 |
+| 287 | invoice-vs-receipt | 1488 | 100 |
+| 288 | types-of-invoices | 1400 | 100 |
+| 289 | do-freelancers-charge-tax-on-invoices | 3464 | 80 |
+| 290 | best-free-invoice-generator | 2897 | 92 |
+| 291 | invoice-simple-alternative-free-tools | 1322 | 100 |
+| 292 | create-invoice-online-free-no-account | 2323 | 80 |
+| 293 | freshbooks-alternative-freelancers | — | — |
+
+- ⚠️ **#278 and #293 still pending** at time of writing — running with 900s timeout.
+
+### From prior sessions (same sprint)
+- ✅ **Persona voice-level rules** — rewrote 6 personas with forbidden words, sentence-rhythm, structural quirks. Eliminates homogeneity.
+- ✅ **`allowed_personas` per-site filter** — `sites/plainvoice.yaml` restricts to `educator`, `expert_practitioner`, `journalist`. Other sites unaffected.
+- ✅ **`_load_site_context(site)`** — injects niche/tone/audience/CTA from site YAML into the generation prompt so templates adapt to the site, not just the topic.
+- ✅ **Rewrote 5 templates** with niche-aware SITE CONTEXT instructions: `how_to.md`, `definition.md`, `comparison.md`, `cost_roi.md`, `niche.md`.
+
+### Open
+- ⏳ **#278, #293 generation** — running; check status.
+- ⏳ **Pre-existing `test_three_way_match` regression** in `wp_sync.py` — flagged as background chip; unrelated to this session's changes.
+- ⚠️ **Deploy PlainVoice articles** — 20 `.md` files in `/Users/lich/plainvoice/articles/` ready for manual deploy to plainvoices.com.
 
 ---
 

@@ -131,3 +131,15 @@ clusters:
 
 posts_per_day: 2
 geo_focus: global (English-speaking markets)
+
+# Personas suited to ShaunSocial's tone: professional, clear, slightly technical,
+# for a mixed audience of technical and non-technical founders, businesses, and non-profits.
+# Keeps educator for the non-technical / non-profit segment that needs clear explanations.
+# Excludes: journalist (neutral, fact-first voice doesn't drive a purchase decision),
+#            critical_reviewer (opening with negatives suits the broad, partly non-technical
+#            audience less well than an authoritative or explanatory voice).
+allowed_personas:
+  - expert_practitioner
+  - business_strategist
+  - data_analyst
+  - educator

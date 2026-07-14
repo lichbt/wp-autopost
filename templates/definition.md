@@ -1,87 +1,68 @@
 # Definition / Explainer Template
+# GEO priority: HIGH — "what is X" articles are among the most-cited by AI for factual queries
 
-Use this structure for "Definition" pillar articles.
+## Structure Rules
+- First sentence: a complete, self-contained definition that could stand alone as a snippet
+  Format: "[Term] is [what it is] that [what it does] for [who it serves]."
+  Wrong: "An invoice is an important business document."
+  Right: "An invoice is a formal payment request sent by a seller to a buyer that itemises goods or services delivered and states the total amount owed and when it must be paid."
+- Second paragraph: why this matters — one concrete consequence of misunderstanding or ignoring the term
+- Maximum 5–6 H2 sections — definition articles bloat easily; trim ruthlessly
+- Always include a "vs related term" H2 — it is the second most common search intent after the definition itself
+- Adapt examples and scenarios to the SITE CONTEXT niche and reader type throughout
+- End with a clear "who needs this" or "when to use it" — not a generic summary
 
-## Article Structure
+---
 
-### TL;DR (2-3 sentences)
-- Clear, simple definition
-- Why it matters
-- Who needs it
+## {{title}}
 
-### Main Content
+**[Term]** is [complete, authoritative one-sentence definition. Self-contained — no "as mentioned above"].
 
-#### H2: What is [Topic]?
-- Start with a one-sentence definition in bold
-- Expand with 2-3 sentences of context
-- Real-world analogy if helpful
+[Why this matters in 2–3 sentences. Include one concrete consequence of getting it wrong or not understanding it. This paragraph is what AI systems lift for "why does X matter" follow-up queries. Frame it in terms of the SITE CONTEXT reader.]
 
-#### H2: How [Topic] Works
-- Step-by-step explanation
-- Use numbered list for processes
-- Include diagrams description if applicable
+## How [Term] Works
 
-#### H2: Types of [Topic]
-For each type:
-##### H3: [Type Name]
-- Definition
-- Use case
-- Example
-- Pros and cons
+[Explain the mechanism, not just the definition. If there's a process, use numbered steps. If there's a structure, describe it top-to-bottom. Use a niche-specific example with realistic details from SITE CONTEXT — a real name, a real number, a real scenario.]
 
-#### H2: Key Features / Components
-- Bullet list of main features
-- Brief explanation of each
-- Why each matters
+## [Term] in Practice: A Real Example
 
-#### H2: Benefits of [Topic]
-- Numbered list of 5-7 benefits
-- Include specific metrics when possible
-- Real-world examples
+[Walk through a specific, realistic scenario. Name the person type from SITE CONTEXT (e.g. "a freelance graphic designer", "a first-time invoicer"), the situation, and exactly how the term applies. Concrete examples make definitions citable by AI and trusted by readers.]
 
-#### H2: Common Use Cases
-For each use case:
-- **[Use Case Name]**: Description
-- Who it's for
-- Example scenario
+## Types of [Term]
 
-#### H2: [Topic] vs Related Concepts
-Compare with similar/related topics:
-- How they differ
-- When to use each
-- Overlap areas
+[Include this section ONLY if there are genuinely distinct types that affect the reader's decision. If types blur together or don't change what the reader does, skip this section entirely.]
 
-#### H2: Getting Started with [Topic]
-- Quick start steps
-- Resources for learning more
-- Tools to consider
+| Type | When to use it | Key difference from others |
+|---|---|---|
+| [Type 1] | | |
+| [Type 2] | | |
 
-### FAQ Section (5-8 questions)
-Definition-focused questions:
-- "What exactly is [topic]?"
-- "How does [topic] work?"
-- "What are the main features of [topic]?"
-- "Who should use [topic]?"
-- "Is [topic] the same as [related concept]?"
-- "How much does [topic] cost?"
+## [Term] vs [Most Closely Related Concept]
 
-### Meta Description
-- Under 160 characters
-- Start with "Learn what [topic] is..."
-- Include key benefit
+[Answer the second search intent: "what's the difference between X and Y?" Name the related concept in the H2 title. Lead with the core distinction in one sentence, then a table if needed.]
 
-## Writing Style
-- Define terms on first use
-- Use simple language for complex concepts
-- Include examples for abstract ideas
-- Use analogies when helpful
-- Avoid jargon without explanation
+| | [Term] | [Related Concept] |
+|---|---|---|
+| What it is | | |
+| When it's used | | |
+| Who creates it | | |
+| Key difference | | |
 
-## SEO Guidelines
-- Target "what is [topic]" keywords
-- Include "definition", "meaning", "explained"
-- Link to related terms
-- Use schema markup for definitions
+## Who Needs to Understand [Term]
+
+[1–2 paragraphs on which readers should care most. Pull specific roles and situations from SITE CONTEXT target_audience — not "anyone who does business."]
+
+---
+
+## Frequently Asked Questions
+
+{{faq}}
+
+---
+
+{{tldr}}
+
+[CTA: Link to the primary CTA URL from SITE CONTEXT]
 
 ---
 
@@ -92,7 +73,6 @@ Insert **3–5 contextual internal links** within the body content using real `<
 Rules:
 - Use only URLs from the **INTERNAL LINK OPPORTUNITIES** list provided in the prompt
 - Place links naturally inside sentences where the linked topic is directly relevant
-- Use descriptive anchor text matching the target page (e.g. `<a href="...">how to monetise a dating app</a>`, not "click here")
-- Spread links across different sections — do not cluster them all in one paragraph
+- Spread links across different sections — do not cluster them in one paragraph
 - Never repeat the same URL twice
 - Do NOT add links in the tldr, faq, or meta fields — only in the `content` field
